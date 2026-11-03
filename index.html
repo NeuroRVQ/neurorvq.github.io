@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NeuroRVQ: Multi-Scale Biosignal Tokenization for Generative Foundation Models</title>
+<meta name="description" content="NeuroRVQ is a modality-adaptive biosignal tokenizer family for EEG, ECG and EMG, built on multi-scale temporal convolutions, hierarchical RVQ codebooks and a phase-aware loss. NeurIPS 2026.">
+<meta property="og:title" content="NeuroRVQ: Multi-Scale Biosignal Tokenization for Generative Foundation Models">
+<meta property="og:description" content="High-fidelity tokenization for EEG, ECG and EMG foundation models. NeurIPS 2026.">
+<meta property="og:image" content="./static/images/banner.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light only">
+<link rel="icon" href="./static/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan: #4ECFFF;
+  --violet: #7B6FE8;
+  --orchid: #C56FE8;
+  --magenta: #E06FCA;
+  --spectrum: linear-gradient(90deg, #4ECFFF, #7B6FE8 45%, #C56FE8 75%, #E06FCA);
+
+  --eeg: #4B3FA0;
+  --ecg: #2A9D9D;
+  --emg: #D4508A;
+  --eeg-tint: #eeecfa;
+  --ecg-tint: #e6f5f5;
+  --emg-tint: #fbebf2;
+  --ppg: #C7701F;
+  --ecog: #2F68C9;
+  --ppg-tint: #fcf0e4;
+  --ecog-tint: #e8effb;
+
+  --bg: #ffffff;
+  --bg-alt: #f7f6fc;
+  --plate: #ffffff;
+  --ink: #1f1c33;
+  --ink-2: #4a4763;
+  --ink-3: #75728c;
+  --rule: #e4e2ef;
+  --accent: #6a5ee0;
+  --row-alt: #faf9fd;
+  --mark: #f1eefe;
+
+  --sans: "DM Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --serif: "DM Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --col: 44rem;
+  --wide: 70rem;
+
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--serif); font-size: 1.06rem; line-height: 1.7;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: 3px; }
+p { margin: 0 0 1.1em; }
+strong { font-weight: 600; color: var(--ink); }
+sup { font-size: 0.68em; line-height: 0; }
+
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--bg); padding: .5rem 1rem; z-index: 50; font-family: var(--sans); }
+.skip:focus { left: 1rem; top: 1rem; }
+
+/* ---------- top bar ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--spectrum); }
+.topbar-inner {
+  max-width: var(--wide); margin: 0 auto; padding: .85rem 1.5rem .75rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  font-family: var(--sans);
+}
+.brand { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+.brand img { width: 52px; height: auto; }
+.toplinks { display: flex; gap: .4rem; flex-wrap: wrap; }
+.toplinks a {
+  font-family: var(--sans); font-size: .92rem; font-weight: 600; text-decoration: none;
+  color: var(--ink); padding: .38rem .8rem; border: 1px solid var(--rule); border-radius: 999px;
+  display: inline-flex; align-items: center; gap: .4rem; background: var(--bg);
+}
+.toplinks a:hover { border-color: var(--violet); color: var(--accent); }
+.toplinks a.tl-brand { padding: .3rem .8rem; }
+.toplinks a.tl-brand img { height: 19px; width: auto; display: block; }
+.toplinks svg { width: 15px; height: 15px; flex: none; }
+
+/* ---------- layout ---------- */
+main { display: block; }
+.col { max-width: var(--col); margin: 0 auto; padding: 0 1.5rem; }
+.wide { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem; }
+section.chapter { padding: 5.5rem 0 4.5rem; border-top: 1px solid var(--rule); }
+section.chapter.alt { background: var(--bg-alt); }
+
+/* ---------- hero ---------- */
+.hero { padding: 4.5rem 0 2.5rem; }
+.title-block { max-width: 74rem; margin: 0 auto 1.5rem; padding: 0 1.5rem; text-align: center; }
+h1 {
+  font-family: var(--sans); font-weight: 600; letter-spacing: -0.03em;
+  font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.14; margin: 0 auto 1.8rem; color: var(--ink);
+  text-wrap: balance;
+}
+h1 .name { background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.authors { list-style: none; padding: 0; margin: 0 0 .7rem; font-family: var(--sans); font-size: clamp(1.02rem, 1.9vw, 1.28rem); line-height: 1.6; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.7rem; row-gap: .25rem; margin-bottom: 1.6rem; }
+.authors a { color: var(--accent); text-decoration: none; }
+.authors a:hover { text-decoration: underline; }
+.authors sup { color: var(--accent); margin-left: .15em; }
+.affils { font-family: var(--sans); font-size: clamp(.95rem, 1.6vw, 1.12rem); font-weight: 500; color: var(--ink); line-height: 1.6; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.7rem; margin: 0 0 1rem; }
+.affils sup { color: var(--ink-3); font-weight: 400; margin-right: .15em; }
+.authors .break { flex-basis: 100%; height: 0; }
+.affils.main { font-size: clamp(.98rem, 1.5vw, 1.1rem); font-weight: 600; margin-bottom: .3rem; }
+.affils.rest { font-size: clamp(.86rem, 1.25vw, .95rem); font-weight: 400; color: var(--ink-2); column-gap: 1.4rem; }
+.venue {
+  display: inline-flex; align-items: center; gap: .6rem; margin-top: .4rem;
+  padding: .3rem 1.2rem .3rem .45rem; border-radius: 999px; border: 2px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, var(--spectrum) border-box;
+  box-shadow: 0 6px 20px -8px rgba(123, 111, 232, .55);
+  font-family: var(--sans); font-weight: 700; font-size: clamp(1rem, 1.7vw, 1.15rem); color: var(--ink); letter-spacing: -0.005em;
+}
+.venue img { width: 36px; height: 36px; flex: none; }
+.lead p { color: var(--ink-2); }
+
+/* ---------- figures ---------- */
+figure { margin: 2.5rem 0; }
+.plate {
+  background: var(--plate); border: 1px solid var(--rule); border-radius: 14px; padding: clamp(.75rem, 2vw, 1.5rem);
+  display: block; width: 100%; cursor: zoom-in; position: relative;
+}
+.plate img { margin: 0 auto; }
+.plate .zoom {
+  position: absolute; right: .7rem; bottom: .6rem; font-family: var(--sans); font-size: .75rem; font-weight: 600;
+  color: #4a4763; background: rgba(255,255,255,.9); border: 1px solid #e4e2ef; border-radius: 999px; padding: .15rem .6rem; opacity: 0; transition: opacity .15s;
+}
+.plate:hover .zoom, .plate:focus-visible .zoom { opacity: 1; }
+figcaption { font-family: var(--sans); font-size: .9rem; line-height: 1.55; color: var(--ink-3); margin: .9rem auto 0; max-width: var(--col); text-align: center; }
+figcaption b { color: var(--ink-2); font-weight: 600; }
+.hero-fig { margin: 0 auto 3rem; text-align: center; }
+.hero-fig .plate { cursor: zoom-in; }
+.hero-fig img { -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
+.hero-fig figcaption { margin: .25rem auto 0; text-align: center; }
+.fig-pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.25rem; }
+.fig-pair.lr { grid-template-columns: minmax(0,2fr) minmax(0,3fr); align-items: start; }
+@media (max-width: 760px) { .fig-pair, .fig-pair.lr { grid-template-columns: minmax(0,1fr); } }
+
+/* ---------- chapter nav (hero) ---------- */
+.chapters { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); margin-top: 3rem; }
+.chapters a {
+  display: block; padding: 1.15rem 1.1rem 1.3rem 0; text-decoration: none; color: var(--ink);
+  font-family: var(--sans); font-weight: 600; font-size: 1rem; line-height: 1.3; border-right: 1px solid var(--rule); margin-right: 1.1rem;
+}
+.chapters a:last-child { border-right: 0; margin-right: 0; }
+.chapters a span { display: block; font-size: .85rem; font-weight: 700; color: var(--ink-3); margin-bottom: .35rem; font-variant-numeric: tabular-nums; }
+.chapters a:hover { color: var(--accent); }
+.chapters a:hover span { color: var(--accent); }
+@media (max-width: 760px) {
+  .chapters { grid-template-columns: 1fr 1fr; }
+  .chapters a { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--rule); }
+}
+
+/* ---------- chapter headings ---------- */
+.ch-num {
+  font-family: var(--sans); font-weight: 800; font-size: clamp(3rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -0.04em;
+  background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent;
+  display: inline-block; margin-bottom: .6rem; font-variant-numeric: tabular-nums;
+}
+.ch-head { position: relative; }
+.ch-head h2 { margin-bottom: 1.4rem; }
+@media (min-width: 1080px) {
+  .ch-head .ch-num { position: absolute; right: calc(100% + 1.75rem); top: -.12em; margin: 0; font-size: clamp(2.6rem, 4vw, 3.4rem); text-align: right; }
+}
+h2 { font-family: var(--sans); font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.35rem); letter-spacing: -0.02em; line-height: 1.12; margin: 0 0 1.4rem; }
+h3 { font-family: var(--sans); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em; line-height: 1.25; margin: 3.2rem 0 .9rem; }
+h4 { font-family: var(--sans); font-weight: 700; font-size: 1.05rem; margin: 0 0 .3rem; }
+.col > p, .col li { color: var(--ink-2); }
+
+.nrvq { background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 700; }
+.mod { font-family: var(--sans); font-weight: 700; font-size: .92em; }
+.mod.eeg { color: var(--eeg); } .mod.ecg { color: var(--ecg); } .mod.emg { color: var(--emg); } .mod.ppg { color: var(--ppg); } .mod.ecog { color: var(--ecog); }
+
+/* ---------- contributions ---------- */
+.contrib { list-style: none; padding: 0; margin: 2.75rem 0 0; display: grid; gap: 1.6rem; }
+.contrib li { padding-left: 1.2rem; border-left: 3px solid; border-image: linear-gradient(180deg, var(--cyan), var(--violet), var(--magenta)) 1; }
+.contrib h4 { font-size: 1.08rem; }
+.contrib p { margin: 0; font-size: 1.02rem; color: var(--ink-2); }
+
+/* ---------- pipeline steps (a real sequence) ---------- */
+.steps { list-style: none; padding: 0; margin: 2rem 0; counter-reset: s; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem 2.4rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; align-items: start; }
+.steps li::before {
+  content: counter(s); font-family: var(--sans); font-weight: 700; font-size: .95rem; color: var(--accent);
+  width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1.5px solid var(--violet);
+  display: grid; place-items: center; font-variant-numeric: tabular-nums;
+}
+.steps p { margin: 0; font-size: 1rem; color: var(--ink-2); line-height: 1.6; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+/* ---------- equation ---------- */
+.equation { background: var(--plate); border: 1px solid var(--rule); border-radius: 14px; padding: 1.4rem 1.25rem; margin: 2rem 0; }
+.equation img { max-width: min(100%, 640px); margin: 0 auto; }
+.loss-terms { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.loss-terms li { font-size: .98rem; line-height: 1.55; color: var(--ink-2); }
+.loss-terms h4 { margin-bottom: .25rem; color: var(--term); }
+.loss-terms li { border-top: 3px solid var(--term, var(--rule)); padding-top: .7rem; }
+.loss-terms li.la { --term: #A82040; }
+.loss-terms li.ph { --term: #1F1FE0; }
+.loss-terms li.tm { --term: #E07A22; }
+@media (max-width: 760px) { .loss-terms { grid-template-columns: 1fr; } }
+
+/* ---------- tables ---------- */
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0 .75rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: .93rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .62rem .85rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 700; color: var(--ink); background: var(--bg-alt); font-size: .86rem; }
+thead tr.group th { font-size: .8rem; color: var(--ink-3); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: .2rem; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody td { color: var(--ink-2); }
+td.dash { color: var(--ink-3); }
+tr.ours td { color: var(--ink); }
+tr.ours td:first-child { font-weight: 700; }
+tr.grp td { border-top: 2px solid var(--rule); }
+.sd { font-size: .72em; color: var(--ink-3); font-weight: 400; margin-left: .1em; }
+tr.ours.eeg td { background: var(--eeg-tint); } tr.ours.ecg td { background: var(--ecg-tint); } tr.ours.emg td { background: var(--emg-tint); }
+tr.ours.eeg td:first-child { box-shadow: inset 3px 0 var(--eeg); }
+tr.ours.ecg td:first-child { box-shadow: inset 3px 0 var(--ecg); }
+tr.ours.emg td:first-child { box-shadow: inset 3px 0 var(--emg); }
+td.best { font-weight: 800; color: var(--ink); }
+td.second { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .25em; }
+.table-note { font-family: var(--sans); font-size: .86rem; color: var(--ink-3); line-height: 1.5; text-align: center; max-width: var(--col); margin-left: auto; margin-right: auto; }
+
+/* ablation bars */
+.ablation td.bar { width: 22%; min-width: 8rem; padding-top: 1rem; padding-bottom: 1rem; }
+.ablation .b { height: 12px; border-radius: 6px; position: relative; overflow: hidden; }
+.ablation .b.eeg { color: var(--eeg); background: var(--eeg-tint); }
+.ablation .b.ecg { color: var(--ecg); background: var(--ecg-tint); }
+.ablation .b.emg { color: var(--emg); background: var(--emg-tint); }
+.ablation .b i { display: block; height: 100%; width: var(--w); min-width: 12px; border-radius: 6px; background: currentColor; }
+.ablation th { text-align: left; }
+.ablation td:first-child { white-space: normal; min-width: 13rem; color: var(--ink-2); }
+.ablation tr.ours td { background: var(--mark); }
+.ablation tr.ours td:first-child { color: var(--ink); font-weight: 700; }
+.ablation tr.ours .b { box-shadow: 0 0 0 2px var(--bg); }
+
+/* ---------- tabs / slides ---------- */
+.tabs { margin-top: 2rem; }
+.tabbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.tablist { display: flex; gap: .25rem; }
+.tablist button {
+  font-family: var(--sans); font-size: 1rem; font-weight: 600; color: var(--ink-3); background: none; border: 0; cursor: pointer;
+  padding: .75rem .9rem .8rem; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tablist button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--tab, var(--violet)); }
+.tablist button:hover { color: var(--ink); }
+.pager { display: flex; align-items: center; gap: .4rem; font-family: var(--sans); font-size: .9rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pager button {
+  width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
+  cursor: pointer; font-size: 1rem; display: grid; place-items: center;
+}
+.pager button:hover { border-color: var(--violet); color: var(--accent); }
+.panel { padding-top: 2rem; }
+.panel[hidden] { display: none; }
+.slide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem; align-items: start; }
+.slide .plate { padding: .75rem; }
+.slide h4 { font-size: 1.35rem; margin-bottom: .7rem; letter-spacing: -0.01em; }
+.slide p { font-size: 1.02rem; color: var(--ink-2); }
+.chips { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.chips li { font-family: var(--sans); font-size: .85rem; font-weight: 600; padding: .28rem .7rem; border-radius: 999px; background: var(--chip-bg); color: var(--chip-fg); }
+@media (max-width: 860px) { .slide { grid-template-columns: 1fr; } }
+
+details.more { margin-top: 1.5rem; border-top: 1px solid var(--rule); }
+details.more > summary {
+  list-style: none; cursor: pointer; font-family: var(--sans); font-weight: 600; font-size: 1rem; color: var(--ink);
+  padding: .95rem 0; display: flex; justify-content: space-between; align-items: center;
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; color: var(--ink-3); line-height: 1; transition: transform .2s; }
+details.more[open] > summary::after { transform: rotate(45deg); }
+details.more > summary:hover { color: var(--accent); }
+.examples { max-height: 34rem; overflow: auto; }
+
+/* ---------- models ---------- */
+.models td:nth-child(2), .models th:nth-child(2) { text-align: right; }
+.models td:nth-child(3), .models th:nth-child(3) { text-align: left; }
+.models .status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--ink); }
+.models .status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #2fb67c; }
+.cta { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--sans); font-weight: 700; font-size: .98rem; text-decoration: none; padding: .7rem 1.15rem; border-radius: 999px; background: var(--ink); color: var(--bg); margin: 1rem .5rem 0 0; }
+.cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
+.eval-card { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2rem; align-items: center; background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 1.4rem 1.5rem; margin-top: 1rem; }
+.eval-logo img { height: 34px; width: auto; display: block; }
+.eval-main p { margin: 1rem 0 0; color: var(--ink-2); }
+.eval-rank { text-align: center; font-family: var(--sans); line-height: 1; padding-left: 2rem; border-left: 1px solid var(--rule); }
+.eval-rank b { display: block; font-size: 3.6rem; font-weight: 800; letter-spacing: -0.04em; background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.eval-rank span { display: block; margin-top: .45rem; font-size: .85rem; font-weight: 600; color: var(--ink-3); }
+@media (max-width: 600px) { .eval-card { grid-template-columns: 1fr; } .eval-rank { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 1.2rem; } }
+.ood th, .ood td { text-align: left; }
+.ood td:first-child { min-width: 7rem; }
+.ood .mse { display: grid; grid-template-columns: 3rem 1fr; align-items: center; gap: .6rem; min-width: 9rem; }
+.ood .mse i { display: block; height: 10px; border-radius: 5px; width: var(--w); min-width: 6px; background: #b9b5cf; }
+.ood tr.ours td { background: var(--mark); color: var(--ink); }
+.ood tr.ours td:first-child { font-weight: 700; }
+.ood tr.ours .mse span { font-weight: 800; }
+.ood tr.ours .mse i { background: var(--spectrum); }
+.slide p.table-note { text-align: left; margin: .6rem 0 0; font-size: .86rem; color: var(--ink-3); }
+.slide.ood-slide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.slide .scroll { margin-top: 0; }
+.talks { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; }
+.talk-card { display: grid; grid-template-columns: 4.6rem 1fr; gap: 1.25rem; background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 1.15rem 1.25rem; }
+.talk-date { text-align: center; font-family: var(--sans); line-height: 1; padding: .7rem 0; border-radius: 10px; background: var(--mark); align-self: start; }
+.talk-date b { display: block; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.talk-date span { display: block; margin-top: .3rem; font-size: .75rem; font-weight: 600; color: var(--ink-3); }
+.talk-card .where { font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--ink-3); margin-bottom: .2rem; }
+.talk-card h4 { font-size: 1.05rem; line-height: 1.35; margin-bottom: .3rem; }
+.talk-card .who { font-family: var(--sans); font-size: .9rem; color: var(--ink-3); margin: 0 0 .8rem; }
+.talk-card .who b { color: var(--ink-2); }
+.talk-link { margin: 0; padding: .45rem .95rem; font-size: .88rem; }
+@media (max-width: 520px) { .talk-card { grid-template-columns: 1fr; } .talk-date { display: flex; gap: .5rem; align-items: baseline; justify-content: center; padding: .5rem; } .talk-date span { margin-top: 0; } }
+.cta-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
+.cta-row .cta { margin: 0; }
+.cta.brand { padding: .45rem 1.1rem; background: #fff; }
+.cta.brand img { height: 28px; width: auto; display: block; }
+.cta:hover { opacity: .9; }
+.cta.ghost:hover { border-color: var(--violet); color: var(--accent); opacity: 1; }
+.cta svg { width: 16px; height: 16px; }
+
+/* ---------- timeline ---------- */
+.timeline { list-style: none; padding: 0; margin: 2.5rem 0 0; position: relative; }
+.timeline li:not(:last-child)::before { content: ""; position: absolute; left: calc(4.6rem - 0px); top: .9rem; bottom: -.5rem; width: 2px; background: var(--dot, var(--violet)); opacity: .55; }
+.timeline li { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0 1.6rem; position: relative; padding-bottom: 2rem; }
+.timeline .yr { font-family: var(--sans); font-weight: 700; font-size: .95rem; color: var(--ink-3); padding-top: .1rem; text-align: right; padding-right: .9rem; font-variant-numeric: tabular-nums; }
+.timeline li::after { content: ""; position: absolute; left: calc(4.6rem - 5px); top: .5rem; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--dot, var(--violet)); }
+.timeline .where { font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--ink-3); margin-bottom: .15rem; }
+.timeline h4 { font-size: 1.05rem; line-height: 1.35; margin-bottom: .3rem; }
+.timeline h4 a { color: var(--ink); text-decoration: none; }
+.timeline h4 a:hover { color: var(--accent); text-decoration: underline; }
+.timeline .who { font-family: var(--sans); font-size: .85rem; color: var(--ink-3); margin: 0 0 .35rem; line-height: 1.45; }
+.timeline .who b { color: var(--ink-2); font-weight: 600; }
+.timeline .what { font-size: .98rem; color: var(--ink-2); line-height: 1.55; margin: 0; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li.this::after { width: 18px; height: 18px; left: calc(4.6rem - 8px); top: .3rem; border: 0; background: var(--spectrum); box-shadow: 0 0 0 4px var(--bg); }
+.timeline li.this .yr { color: var(--ink); }
+.timeline .card { background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.15rem; margin-top: -.6rem; }
+.timeline li.this .card { border: 2px solid transparent; background: linear-gradient(var(--bg-alt), var(--bg-alt)) padding-box, var(--spectrum) border-box; }
+.timeline li.this .where { color: var(--accent); }
+@media (max-width: 560px) {
+  .timeline li:not(:last-child)::before { left: 5px; }
+  .timeline li { grid-template-columns: 1fr; padding-left: 1.6rem; }
+  .timeline li::after { left: 0; }
+  .timeline li.this::after { left: -.2rem; }
+  .timeline .yr { text-align: left; padding: 0; }
+}
+
+/* ---------- cite ---------- */
+.cite-line { font-size: 1rem; color: var(--ink-2); }
+pre.bib {
+  font-family: var(--mono); font-size: .82rem; line-height: 1.6; background: #fff; color: var(--ink);
+  border: 1px solid #d9d4f5; border-radius: 12px; padding: 1.1rem 1.25rem; overflow-x: auto; margin: 0; white-space: pre;
+  box-shadow: 0 8px 24px -14px rgba(106, 94, 224, .45);
+}
+.bib-wrap { position: relative; margin-top: .75rem; }
+.copy {
+  position: absolute; top: .6rem; right: .6rem; font-family: var(--sans); font-size: .82rem; font-weight: 600;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: .3rem .8rem; cursor: pointer;
+}
+.copy:hover { border-color: var(--violet); color: var(--accent); }
+
+/* ---------- footer ---------- */
+footer { border-top: 1px solid var(--rule); padding: 3rem 0 3.5rem; font-family: var(--sans); font-size: .88rem; color: var(--ink-3); }
+.foot { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; align-items: center; }
+.logos { display: flex; align-items: center; gap: 2.25rem; flex-wrap: wrap; }
+.logos a { display: block; opacity: .95; }
+.logos a:hover { opacity: 1; }
+.logo-imperial { height: 22px; width: auto; }
+.logo-cogitat { height: 60px; width: auto; }
+.aff-imperial { color: #0000CD; }
+.aff-cogitat { color: #5A2D91; }
+.aff-imperial, .aff-cogitat { text-decoration: none; }
+.aff-imperial:hover, .aff-cogitat:hover { text-decoration: underline; text-underline-offset: .2em; }
+.foot p { margin: 0 0 .4rem; max-width: 34rem; line-height: 1.55; }
+.foot a { color: var(--ink-2); }
+.totop { font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
+
+/* ---------- lightbox ---------- */
+dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 94vh; }
+dialog.lightbox::backdrop { background: rgba(16, 14, 28, .82); }
+dialog.lightbox img { max-width: 96vw; max-height: 88vh; object-fit: contain; background: #fff; border-radius: 10px; padding: 1rem; }
+dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-top, 0px)); right: 1rem; font-family: var(--sans); font-weight: 600; background: #fff; color: #1f1c33; border: 0; border-radius: 999px; padding: .45rem 1rem; cursor: pointer; }
+
+@media (max-width: 600px) {
+  body { font-size: 1.03rem; }
+  .hero { padding-top: 3rem; }
+  section.chapter { padding: 4rem 0 3.5rem; }
+  .toplinks a { padding: .3rem .5rem; font-size: .8rem; gap: .3rem; }
+  .toplinks { gap: .3rem; flex-wrap: nowrap; }
+  .toplinks svg { width: 13px; height: 13px; }
+  .toplinks a.tl-brand { padding: .3rem .5rem; }
+  .toplinks a.tl-brand img { height: 20px; width: 26px; object-fit: cover; object-position: left center; }
+  .topbar-inner { padding-left: 1rem; padding-right: 1rem; gap: .5rem; }
+  .brand img { width: 38px; }
+  .brand span { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="NeuroRVQ, back to top">
+      <img src="./static/images/logo.png" alt="" width="52" height="26">
+      <span><span class="nrvq">NeuroRVQ</span></span>
+    </a>
+    <nav class="toplinks" aria-label="Project links">
+      <a href="https://arxiv.org/abs/2510.13068" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>Paper</a>
+      <a href="https://github.com/KonstantinosBarmpas/NeuroRVQ" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+      <a href="https://huggingface.co/ntinosbarmpas/NeuroRVQ" target="_blank" rel="noopener"><span aria-hidden="true">🤗</span>Models</a>
+      <a href="https://braindecode.org/dev/generated/braindecode.models.NeuroRVQ.html" target="_blank" rel="noopener" class="tl-brand" aria-label="Braindecode"><img src="./static/images/braindecode.svg" alt="" width="575" height="94"></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= HERO ================= -->
+  <div class="hero" id="top">
+    <div class="title-block">
+      <h1><span class="name">NeuroRVQ:</span> Multi-Scale Biosignal Tokenization for Generative Foundation Models</h1>
+
+      <ul class="authors" aria-label="Authors">
+        <li><a href="https://www.barmpas.com" target="_blank" rel="noopener">Konstantinos Barmpas</a><sup>1,2</sup></li>
+        <li><a href="https://www.linkedin.com/in/na-lee-57777387/" target="_blank" rel="noopener">Na Lee</a><sup>1,2</sup></li>
+        <li><a href="http://dhalatsis.github.io" target="_blank" rel="noopener">Dimitrios Chalatsis</a><sup>1</sup></li>
+        <li><a href="https://www.linkedin.com/in/will-raf/" target="_blank" rel="noopener">William Raftery</a><sup>1</sup></li>
+        <li class="break" aria-hidden="true"></li>
+        <li><a href="http://users.uoa.gr/~yannisp/" target="_blank" rel="noopener">Yannis Panagakis</a><sup>2,3,4</sup></li>
+        <li><a href="https://profiles.imperial.ac.uk/d.adamos" target="_blank" rel="noopener">Dimitrios A. Adamos</a><sup>1,2</sup></li>
+        <li><a href="https://people.auth.gr/laskaris/?lang=en" target="_blank" rel="noopener">Nikolaos Laskaris</a><sup>2,5</sup></li>
+        <li class="break" aria-hidden="true"></li>
+        <li><a href="https://akoliousis.com" target="_blank" rel="noopener">Alexandros Koliousis</a><sup>6</sup></li>
+        <li><a href="https://profiles.imperial.ac.uk/d.farina" target="_blank" rel="noopener">Dario Farina</a><sup>1</sup></li>
+        <li><a href="https://profiles.imperial.ac.uk/s.zafeiriou" target="_blank" rel="noopener">Stefanos Zafeiriou</a><sup>1,2</sup></li>
+      </ul>
+      <div class="affils main">
+        <span><sup>1</sup> <a class="aff-imperial" href="https://www.imperial.ac.uk" target="_blank" rel="noopener">Imperial College London</a></span>
+        <span><sup>2</sup> <a class="aff-cogitat" href="https://www.cogitat.io" target="_blank" rel="noopener">Cogitat</a></span>
+      </div>
+      <div class="affils rest">
+        <span><sup>3</sup> National and Kapodistrian University of Athens</span>
+        <span><sup>4</sup> Archimedes Research Unit</span>
+        <span><sup>5</sup> Aristotle University of Thessaloniki</span>
+        <span><sup>6</sup> Northeastern University London</span>
+      </div>
+      <div class="venue"><img src="./static/images/neurips-logo.svg" alt="" width="36" height="36">NeurIPS 2026</div>
+    </div>
+
+    <div class="wide">
+      <figure class="hero-fig">
+        <button class="plate" type="button" data-zoom="./static/images/banner.png" aria-label="Enlarge overview figure" style="border:0;padding:0;background:transparent">
+          <img src="./static/images/banner.png" alt="Animated overview: EEG, ECG and EMG inputs feed into a shared NeuroRVQ tokenizer that turns each signal into discrete tokens." width="900" height="643" style="max-width:min(100%,820px)">
+          <span class="zoom">Enlarge</span>
+        </button>
+      </figure>
+    </div>
+
+    <div class="col">
+      <div class="lead">
+        <p>Biosignals such as electroencephalography (<span class="mod eeg">EEG</span>), electrocardiography (<span class="mod ecg">ECG</span>) and electromyography (<span class="mod emg">EMG</span>) carry physiological activity across many temporal and spectral scales. Foundation models that predict masked signal tokens learn from them well, but only as well as their tokenizer preserves high-frequency dynamics.</p>
+        <p>We introduce <strong><span class="nrvq">NeuroRVQ</span></strong>, a <strong>modality-adaptive tokenizer family</strong> built for high-fidelity reconstruction. It splits each signal into frequency-specific representations with <strong>multi-scale temporal convolutions</strong>, encodes each scale into <strong>hierarchical RVQ codebooks</strong> and trains with a <strong>phase-aware loss</strong> that respects the circular topology of Fourier phase. Temporal resolution, kernel sizes and RVQ depth are tuned to each modality’s spectro-temporal character.</p>
+        <p>To show that tokenizer quality drives downstream performance, we pair each tokenizer with a simple masked-token foundation model, <strong><span class="nrvq">NeuroRVQ</span></strong>-FM. The family matches or beats existing modality-specific foundation models, which points to high-fidelity tokenization, rather than scale or architectural complexity, as a critical ingredient for biosignal modeling.</p>
+      </div>
+    </div>
+
+
+    <div class="col">
+      <ul class="contrib" aria-label="Contributions">
+        <li><h4>A modality-adaptive multi-scale tokenizer</h4><p>Temporal convolutions with varying kernel sizes decompose biosignals into frequency-specific representations, each encoded into hierarchical residual vector quantization (RVQ) codebooks.</p></li>
+        <li><h4>A phase-aware training loss</h4><p>Log-amplitude, temporal regularization and a novel cosine-based phase loss together reconstruct the full Fourier spectrum, including its high-frequency content.</p></li>
+        <li><h4>A simple masked-token foundation model per modality</h4><p><span class="nrvq">NeuroRVQ</span>-FM uses the tokenizer during pre-training and reaches competitive or superior downstream results against larger more complex models.</p></li>
+      </ul>
+    </div>
+
+    <div class="wide">
+      <nav class="chapters" aria-label="Chapters">
+        <a href="#method"><span>01</span>The Model</a>
+        <a href="#loss"><span>02</span>Why Reconstruction Improves</a>
+        <a href="#reconstruction"><span>03</span>Reconstruction Quality</a>
+        <a href="#downstream"><span>04</span>Downstream Performance</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ================= 01 METHOD ================= -->
+  <section class="chapter" id="method">
+    <div class="col">
+      <div class="ch-head">
+        <div class="ch-num" aria-hidden="true">01</div>
+        <h2>The <span class="nrvq">NeuroRVQ</span> Tokenizer</h2>
+      </div>
+      <p><span class="nrvq">NeuroRVQ</span> turns raw multivariate biosignals into compact neural tokens. The input is cut into patches, encoded at several temporal resolutions, mixed by a transformer and discretized through per-scale RVQ codebooks. A decoder then reconstructs the patches through the Fourier spectrum.</p>
+    </div>
+    <div class="wide">
+      <figure>
+        <button class="plate" type="button" data-zoom="./static/images/tokenizer.png" aria-label="Enlarge tokenizer architecture figure">
+          <img src="./static/images/tokenizer.png" alt="Tokenizer architecture: input biosignal patches pass through a multi-scale temporal encoder, a transformer encoder and RVQ codebook lookup, then a decoder reconstructs the patches." width="7859" height="2479">
+          <span class="zoom">Enlarge</span>
+        </button>
+        <figcaption><b>Figure 1.</b> The tokenizer architecture with the multi-scale temporal encoder and hierarchical RVQ codebooks.</figcaption>
+      </figure>
+    </div>
+    <div class="col">
+      <ol class="steps">
+        <li><div><h4>Multi-scale temporal encoding</h4><p>Convolutions with different kernel sizes capture features at several frequency resolutions.</p></div></li>
+        <li><div><h4>Transformer context</h4><p>Transformer layers model long-range dependencies across channels and patches.</p></div></li>
+        <li><div><h4>Hierarchical RVQ quantization</h4><p>Per-scale residual codebooks turn the multi-scale embeddings into sequences of neural tokens.</p></div></li>
+        <li><div><h4>Phase-aware reconstruction</h4><p>A decoder rebuilds each patch from its Fourier spectrum, supervised on both amplitude and phase.</p></div></li>
+      </ol>
+
+      <h3>The <span class="nrvq">NeuroRVQ</span> Foundation Model</h3>
+      <p><span class="nrvq">NeuroRVQ</span>-FM works on the token sequence, predicting masked tokens under symmetric masking. Working at the token level lets it capture long-range dependencies and pre-train efficiently across diverse datasets. The learned codebooks act as prediction targets and the resulting representations transfer to a range of downstream tasks.</p>
+    </div>
+    <div class="wide">
+      <figure>
+        <button class="plate" type="button" data-zoom="./static/images/foundation_model.png" aria-label="Enlarge foundation model figure">
+          <img src="./static/images/foundation_model.png" alt="Foundation model: tokenized biosignals are masked symmetrically and the model predicts the missing codebook tokens." width="2764" height="1018">
+          <span class="zoom">Enlarge</span>
+        </button>
+        <figcaption><b>Figure 2.</b> <span class="nrvq">NeuroRVQ</span>-FM with masked-token prediction and symmetric masking.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= 02 LOSS & SCALING ================= -->
+  <section class="chapter alt" id="loss">
+    <div class="col">
+      <div class="ch-head">
+        <div class="ch-num" aria-hidden="true">02</div>
+        <h2>Why Reconstruction Improves</h2>
+      </div>
+      <p>Two things drive <span class="nrvq">NeuroRVQ</span>’s reconstruction gains: (a) an architecture whose depth and width are matched to each modality and (b) a training loss that treats phase as an angle rather than a number.</p>
+
+      <h3>Scaling branches and codebooks</h3>
+      <p>We sweep the number of temporal branches and RVQ codebooks per branch for each modality. Deeper residual quantization brings large drops in reconstruction error and extra temporal branches add complementary gains by splitting the signal into frequency bands that are each easier to quantize. The best balance between the two depends on the modality.</p>
+    </div>
+    <div class="wide" style="max-width:52rem">
+      <div>
+        <figure style="margin:1.5rem 0 0">
+          <button class="plate" type="button" data-zoom="./static/images/scaling_analysis.pdf" aria-label="Enlarge scaling analysis figure">
+            <img src="./static/images/scaling_analysis.pdf" alt="Reconstruction MSE and parameter count across numbers of temporal branches and RVQ codebooks, for EEG, ECG and EMG." width="745" height="242">
+            <span class="zoom">Enlarge</span>
+          </button>
+          <figcaption><b>Figure 3.</b> Reconstruction MSE and trainable parameters across numbers of temporal branches and codebooks per branch.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3>A phase-aware training loss</h3>
+      <p>Architecture alone doesn’t explain the gains. The tokenizer is trained end-to-end with a composite objective in the Fourier domain.</p>
+      <div class="equation">
+        <img src="./static/images/equation_loss.png" alt="The NeuroRVQ training objective: a sum of a log-amplitude term, a phase term and a temporal term." width="1416" height="238">
+      </div>
+      <ul class="loss-terms">
+        <li class="la"><h4>Log-amplitude</h4>Compresses dynamic range so high-frequency content isn’t drowned out.</li>
+        <li class="ph"><h4>Phase</h4>Uses cosine similarity to align phase directions, respecting their circular topology.</li>
+        <li class="tm"><h4>Temporal</h4>Regularizes the reconstruction directly in the time domain.</li>
+      </ul>
+
+      <h3>Adding one component at a time</h3>
+      <p>Starting from a single branch, a single codebook and plain MSE on phase and amplitude, we add each component in turn. The phase loss gives the largest single improvement and the full combination is best on every modality.</p>
+    </div>
+    <div class="wide" style="max-width:52rem">
+      <div class="scroll">
+        <table class="ablation">
+          <caption class="sr-only" style="position:absolute;left:-9999px">Validation MSE for each ablation configuration</caption>
+          <thead><tr><th scope="col">Configuration</th><th scope="col"><span class="mod eeg">EEG</span></th><th scope="col"><span class="mod ecg">ECG</span></th><th scope="col"><span class="mod emg">EMG</span></th></tr></thead>
+          <tbody>
+            <tr><td>1 Branch, 1 Codebook · MSE Phase + MSE Amplitude</td>
+              <td class="bar"><div class="b eeg" role="img" aria-label="EEG error 1.509" title="1.509"><i style="--w:75%"></i></div></td>
+              <td class="bar"><div class="b ecg" role="img" aria-label="ECG error 1.956" title="1.956"><i style="--w:98%"></i></div></td>
+              <td class="bar"><div class="b emg" role="img" aria-label="EMG error 1.996" title="1.996"><i style="--w:100%"></i></div></td></tr>
+            <tr><td>4 Branches, 8 Codebooks · MSE Phase + MSE Amplitude</td>
+              <td class="bar"><div class="b eeg" role="img" aria-label="EEG error 0.946" title="0.946"><i style="--w:47%"></i></div></td>
+              <td class="bar"><div class="b ecg" role="img" aria-label="ECG error 1.417" title="1.417"><i style="--w:71%"></i></div></td>
+              <td class="bar"><div class="b emg" role="img" aria-label="EMG error 1.651" title="1.651"><i style="--w:83%"></i></div></td></tr>
+            <tr><td>4 Branches, 8 Codebooks · MSE phase + Log-Amplitude + Temporal</td>
+              <td class="bar"><div class="b eeg" role="img" aria-label="EEG error 0.603" title="0.603"><i style="--w:30%"></i></div></td>
+              <td class="bar"><div class="b ecg" role="img" aria-label="ECG error 0.843" title="0.843"><i style="--w:42%"></i></div></td>
+              <td class="bar"><div class="b emg" role="img" aria-label="EMG error 1.000" title="1.000"><i style="--w:50%"></i></div></td></tr>
+            <tr><td>4 Branches, 8 Codebooks · Phase loss + MSE Amplitude</td>
+              <td class="bar"><div class="b eeg" role="img" aria-label="EEG error 0.167" title="0.167"><i style="--w:8.4%"></i></div></td>
+              <td class="bar"><div class="b ecg" role="img" aria-label="ECG error 0.287" title="0.287"><i style="--w:14%"></i></div></td>
+              <td class="bar"><div class="b emg" role="img" aria-label="EMG error 0.903" title="0.903"><i style="--w:45%"></i></div></td></tr>
+            <tr class="ours"><td><span class="nrvq">NeuroRVQ</span></td>
+              <td class="bar"><div class="b eeg" role="img" aria-label="EEG error 0.035" title="0.035"><i style="--w:1.8%"></i></div></td>
+              <td class="bar"><div class="b ecg" role="img" aria-label="ECG error 0.115" title="0.115"><i style="--w:5.8%"></i></div></td>
+              <td class="bar"><div class="b emg" role="img" aria-label="EMG error 0.447" title="0.447"><i style="--w:22%"></i></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Bar length shows validation reconstruction error (MSE, averaged over the last 10 training epochs) on the same scale for every modality (shorter is better).</p>
+            </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 RECONSTRUCTION ================= -->
+  <section class="chapter" id="reconstruction">
+    <div class="col">
+      <div class="ch-head">
+        <div class="ch-num" aria-hidden="true">03</div>
+        <h2>Reconstruction Quality</h2>
+      </div>
+      <p>A tokenizer is only as useful as what it lets you get back. Across all three modalities, <span class="nrvq">NeuroRVQ</span> preserves waveform morphology, including the high-frequency detail that existing tokenizers lose. Each panel splits one segment into frequency bands (blue is the input, dashed orange the reconstruction).</p>
+    </div>
+
+    <div class="wide">
+      <div class="tabs" data-tabs>
+        <div class="tabbar">
+          <div class="tablist" role="tablist" aria-label="Modality">
+            <button role="tab" id="rt-eeg" aria-controls="rp-eeg" aria-selected="true" style="--tab:var(--eeg)">EEG</button>
+            <button role="tab" id="rt-ecg" aria-controls="rp-ecg" aria-selected="false" tabindex="-1" style="--tab:var(--ecg)">ECG</button>
+            <button role="tab" id="rt-emg" aria-controls="rp-emg" aria-selected="false" tabindex="-1" style="--tab:var(--emg)">EMG</button>
+          </div>
+          <div class="pager"><button type="button" data-prev aria-label="Previous modality">←</button><span data-count>1 / 3</span><button type="button" data-next aria-label="Next modality">→</button></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="rp-eeg" aria-labelledby="rt-eeg">
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_eeg.png" aria-label="Enlarge EEG reconstruction comparison">
+              <img src="./static/images/recon_eeg.png" alt="Per-band reconstruction of an EEG segment from delta to gamma: input in blue, NeuroRVQ reconstruction in dashed orange." width="1000" height="1200" >
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Brain activity, band by band</h4>
+              <p>One <span class="mod eeg">EEG</span> segment, split into the classic bands from delta (0.5–4 Hz) to gamma (30–45 Hz). The reconstruction stays on the input in every band, including the fast, low-amplitude gamma oscillations that tokenizers usually smooth over.</p>
+              <ul class="chips" style="--chip-bg:var(--eeg-tint);--chip-fg:var(--eeg)"><li>Delta to gamma</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="rp-ecg" aria-labelledby="rt-ecg" hidden>
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_ecg.png" aria-label="Enlarge ECG reconstruction comparison">
+              <img src="./static/images/recon_ecg.png" alt="Per-band reconstruction of an ECG segment across five bands from 0.5 to 50 Hz: input in blue, NeuroRVQ reconstruction in dashed orange." width="1000" height="1200" >
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Heart activity, band by band</h4>
+              <p><span class="mod ecg">ECG</span> has a stereotyped morphology with sharp, brief peaks. Across five bands from 0.5 to 50 Hz, the reconstruction keeps peak timing and shape, and the tokenizer converges fastest of the three modalities.</p>
+              <ul class="chips" style="--chip-bg:var(--ecg-tint);--chip-fg:var(--ecg)"><li>0.5–50 Hz</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="rp-emg" aria-labelledby="rt-emg" hidden>
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_emg.png" aria-label="Enlarge EMG reconstruction comparison">
+              <img src="./static/images/recon_emg.png" alt="Per-band reconstruction of an EMG segment across five bands from 20 to 400 Hz: input in blue, NeuroRVQ reconstruction in dashed orange." width="1000" height="1200" >
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Muscle activity, band by band</h4>
+              <p><span class="mod emg">EMG</span> is broadband and noise-like, with energy up to 400 Hz, which makes it the hardest of the three to quantize. Its tokenizer is the largest of the family, at 144M parameters, and follows the input even in the 250–400 Hz band.</p>
+              <ul class="chips" style="--chip-bg:var(--emg-tint);--chip-fg:var(--emg)"><li>20–400 Hz</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3>Against other tokenizers</h3>
+      <p>We test <span class="nrvq">NeuroRVQ</span> against LaBraM and BrainOmni on out-of-distribution <span class="mod eeg">EEG</span>, each under its own preprocessing and under <span class="nrvq">NeuroRVQ</span>’s, so neither side gets a home advantage.</p>
+    </div>
+    <div class="wide">
+      <div class="tabs" data-tabs>
+        <div class="tabbar">
+          <div class="tablist" role="tablist" aria-label="Tokenizer">
+            <button role="tab" id="ot-brainomni" aria-controls="op-brainomni" aria-selected="true">BrainOmni</button>
+            <button role="tab" id="ot-labram" aria-controls="op-labram" aria-selected="false" tabindex="-1">LaBraM</button>
+          </div>
+          <div class="pager"><button type="button" data-prev aria-label="Previous tokenizer">←</button><span data-count>1 / 2</span><button type="button" data-next aria-label="Next tokenizer">→</button></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="op-brainomni" aria-labelledby="ot-brainomni">
+          <div class="slide ood-slide">
+            <div>
+              <div class="scroll">
+                  <table class="ood">
+                    <thead><tr><th scope="col">Tokenizer</th><th scope="col"><span class="nrvq">NeuroRVQ</span> setup</th><th scope="col">BrainOmni setup</th></tr></thead>
+                    <tbody>
+                    <tr><td>BrainOmni</td><td><div class="mse"><span>0.350</span><i style="--w:84.7%"></i></div></td><td><div class="mse"><span>0.413</span><i style="--w:100.0%"></i></div></td></tr>
+                    <tr class="ours"><td><span class="nrvq">NeuroRVQ</span></td><td><div class="mse"><span>0.219</span><i style="--w:53.0%"></i></div></td><td><div class="mse"><span>0.324</span><i style="--w:78.5%"></i></div></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              <p class="table-note">Out-of-distribution reconstruction MSE (lower is better). <span class="nrvq">NeuroRVQ</span> setup: 0.5–45 Hz with <span class="nrvq">NeuroRVQ</span>’s normalization. BrainOmni setup: 0.1–96 Hz with BrainOmni’s normalization.</p>
+            </div>
+            <div>
+              <h4>Versus BrainOmni</h4>
+              <p><span class="nrvq">NeuroRVQ</span> has lower error than BrainOmni in both setups, including BrainOmni’s own wider band and normalization.</p>
+            </div>
+          </div>
+          <figure style="margin:2rem 0 0">
+            <button class="plate" type="button" data-zoom="./static/images/recon_comparison.png" aria-label="Enlarge tokenizer comparison figure">
+              <img src="./static/images/recon_comparison.png" alt="Reconstruction comparison between RVQ codebook-based tokenizers, BrainOmni and NeuroRVQ." width="1921" height="314" >
+              <span class="zoom">Enlarge</span>
+            </button>
+            <figcaption>Reconstructions from RVQ codebook-based tokenizers, BrainOmni and <span class="nrvq">NeuroRVQ</span>.</figcaption>
+          </figure>
+        </div>
+
+        <div class="panel" role="tabpanel" id="op-labram" aria-labelledby="ot-labram" hidden>
+          <div class="slide ood-slide">
+            <div>
+              <div class="scroll">
+                  <table class="ood">
+                    <thead><tr><th scope="col">Tokenizer</th><th scope="col">LaBraM setup</th><th scope="col"><span class="nrvq">NeuroRVQ</span> setup</th></tr></thead>
+                    <tbody>
+                    <tr><td>LaBraM</td><td><div class="mse"><span>0.598</span><i style="--w:69.9%"></i></div></td><td><div class="mse"><span>0.855</span><i style="--w:100.0%"></i></div></td></tr>
+                    <tr class="ours"><td><span class="nrvq">NeuroRVQ</span></td><td><div class="mse"><span>0.072</span><i style="--w:8.4%"></i></div></td><td><div class="mse"><span>0.058</span><i style="--w:6.8%"></i></div></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              <p class="table-note">Reconstruction MSE on High Gamma (lower is better). LaBraM setup: 0.1–75 Hz. <span class="nrvq">NeuroRVQ</span> setup: 0.5–45 Hz.</p>
+            </div>
+            <div>
+              <h4>Versus LaBraM</h4>
+              <p>On the High Gamma dataset, unseen during training, <span class="nrvq">NeuroRVQ</span> reconstructs with roughly 8× lower error than LaBraM in LaBraM’s own setup, and roughly 15× lower in its own.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3>Extension to other modalities</h3>
+      <p>The same tokenizer design carries over to biosignals beyond <span class="mod eeg">EEG</span>, <span class="mod ecg">ECG</span> and <span class="mod emg">EMG</span>. Blue is the input, dashed orange the reconstruction.</p>
+    </div>
+    <div class="wide">
+      <div class="tabs" data-tabs>
+        <div class="tabbar">
+          <div class="tablist" role="tablist" aria-label="Additional modality">
+            <button role="tab" id="xt-ppg" aria-controls="xp-ppg" aria-selected="true" style="--tab:var(--ppg)">PPG</button>
+            <button role="tab" id="xt-ecog" aria-controls="xp-ecog" aria-selected="false" tabindex="-1" style="--tab:var(--ecog)">ECoG</button>
+          </div>
+          <div class="pager"><button type="button" data-prev aria-label="Previous modality">←</button><span data-count>1 / 2</span><button type="button" data-next aria-label="Next modality">→</button></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="xp-ppg" aria-labelledby="xt-ppg">
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_ppg.png" aria-label="Enlarge PPG reconstruction">
+              <img src="./static/images/recon_ppg.png" alt="Per-band reconstruction of a PPG segment: input in blue, NeuroRVQ reconstruction in dashed orange." width="1000" height="1200" loading="lazy">
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Blood volume pulse, band by band</h4>
+              <p>Photoplethysmography (<span class="mod ppg">PPG</span>) measures blood volume changes at the skin, giving a smooth pulse wave dominated by low frequencies. Split into frequency bands, the reconstruction follows the input in each one, from the slow pulse shape to the faster oscillations riding on it.</p>
+              <ul class="chips" style="--chip-bg:var(--ppg-tint);--chip-fg:var(--ppg)"><li>0.5–40 Hz</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="xp-ecog" aria-labelledby="xt-ecog" hidden>
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_ecog.png" aria-label="Enlarge ECoG reconstruction">
+              <img src="./static/images/recon_ecog.png" alt="Ten ECoG segments: target signal in blue, NeuroRVQ reconstruction in dashed orange." width="714" height="1114" loading="lazy">
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Cortical activity, signal by signal</h4>
+              <p>Electrocorticography (<span class="mod ecog">ECoG</span>) records directly from the surface of the brain, so it carries more high-frequency content than scalp <span class="mod eeg">EEG</span>. Across ten example segments, the reconstruction tracks the shape of the target signal, including its sharp peaks and troughs.</p>
+              <ul class="chips" style="--chip-bg:var(--ecog-tint);--chip-fg:var(--ecog)"><li>0.5–200 Hz</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 DOWNSTREAM ================= -->
+  <section class="chapter alt" id="downstream">
+    <div class="col">
+      <div class="ch-head">
+        <div class="ch-num" aria-hidden="true">04</div>
+        <h2>Downstream performance</h2>
+      </div>
+      <p>Each <span class="nrvq">NeuroRVQ</span>-FM is a small, simple masked-token model. Paired with its tokenizer, it matches or outperforms modality-specific foundation models, many of them far larger.</p>
+    </div>
+
+    <div class="wide" style="max-width:66rem">
+      <div class="tabs" data-tabs>
+        <div class="tabbar">
+          <div class="tablist" role="tablist" aria-label="Modality">
+            <button role="tab" id="dt-eeg" aria-controls="dp-eeg" aria-selected="true" style="--tab:var(--eeg)">EEG</button>
+            <button role="tab" id="dt-ecg" aria-controls="dp-ecg" aria-selected="false" tabindex="-1" style="--tab:var(--ecg)">ECG</button>
+            <button role="tab" id="dt-emg" aria-controls="dp-emg" aria-selected="false" tabindex="-1" style="--tab:var(--emg)">EMG</button>
+          </div>
+          <div class="pager"><button type="button" data-prev aria-label="Previous modality">←</button><span data-count>1 / 3</span><button type="button" data-next aria-label="Next modality">→</button></div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="dp-eeg" aria-labelledby="dt-eeg">
+          <p style="color:var(--ink-2);max-width:var(--col)">On five brain–computer interface tasks under subject-independent cross-validation, <span class="nrvq">NeuroRVQ</span>-EEG is best on four and, averaged across tasks, leads the next-best model by more than 4 points in balanced accuracy, with only 5.9M parameters.</p>
+          <div class="scroll">
+            <table class="results">
+              <thead><tr><th scope="col">Model</th><th scope="col">Motor</th><th scope="col">ERP</th><th scope="col">Memory</th><th scope="col">Sleep</th><th scope="col">Eyes</th><th scope="col">Params</th></tr></thead>
+              <tbody>
+                <tr><td>BIOT</td><td>44.3</td><td>50.0</td><td>51.0</td><td class="dash">—</td><td>76.3</td><td>3.2M</td></tr>
+                <tr><td>MIRepNet</td><td>68.9</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td>5.2M</td></tr>
+                <tr class="grp"><td>CBraMod</td><td>61.4</td><td>77.7</td><td>57.4</td><td>63.5</td><td>83.9</td><td>4.9M</td></tr>
+                <tr><td>EEGPT</td><td>31.3</td><td>66.8</td><td>52.0</td><td>63.4</td><td>79.7</td><td>25.7M</td></tr>
+                <tr><td>NeuroGPT</td><td>68.2</td><td>75.7</td><td class="best">59.7</td><td class="second">67.4</td><td>82.7</td><td>79.5M</td></tr>
+                <tr><td>CSBrain</td><td>67.1</td><td>76.5</td><td>57.0</td><td>67.2</td><td>81.9</td><td>4.9M</td></tr>
+                <tr><td>REVE</td><td class="second">69.4</td><td class="second">82.6</td><td class="second">59.3</td><td>62.9</td><td>79.9</td><td>69.2M</td></tr>
+                <tr class="grp"><td>BrainOmni<sup>†</sup></td><td>58.5</td><td>72.3</td><td>51.8</td><td>57.6</td><td class="second">85.2</td><td>37.8M</td></tr>
+                <tr><td>LaBraM<sup>†</sup></td><td>63.0</td><td>82.2</td><td>52.6</td><td>65.2</td><td>79.9</td><td>5.8M</td></tr>
+                <tr class="ours eeg"><td><span class="nrvq">NeuroRVQ</span>-EEG<sup>†</sup></td><td class="best">70.0</td><td class="best">87.6</td><td>57.4</td><td class="best">72.8</td><td class="best">86.9</td><td>5.9M</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Balanced accuracy (%). Best in bold, second best underlined. <sup>†</sup> Models that use codebook-based tokenizers. Benchmark from <a href="https://ieeexplore.ieee.org/document/11204282" target="_blank" rel="noopener">Assessing the Capabilities of Large Brainwave Foundation Models</a> (IEEE MLSP 2025).</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="dp-ecg" aria-labelledby="dt-ecg" hidden>
+          <p style="color:var(--ink-2);max-width:var(--col)">On PTB-XL, <span class="nrvq">NeuroRVQ</span>-ECG roughly doubles ECGFounder’s balanced accuracy on the fine-grained 43-class task, where class imbalance is most severe.</p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr class="group"><th></th><th colspan="2">5-class PTB-XL</th><th colspan="2">43-class PTB-XL</th><th></th></tr>
+                <tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Bal. acc.</th><th scope="col">Accuracy</th><th scope="col">Bal. acc.</th><th scope="col">Params</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>HuBERT-ECG</td><td class="second">72.60</td><td>60.23</td><td>62.49</td><td>20.71</td><td>30.2M</td></tr>
+                <tr><td>ECGFounder</td><td class="best">76.55</td><td class="best">65.39</td><td class="second">65.51</td><td class="second">28.96</td><td>30.7M</td></tr>
+                <tr class="ours ecg"><td><span class="nrvq">NeuroRVQ</span>-ECG</td><td>70.19</td><td class="second">64.50</td><td class="best">79.17</td><td class="best">58.33</td><td>264K</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Accuracy and balanced accuracy (%). Best in bold, second best underlined.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="dp-emg" aria-labelledby="dt-emg" hidden>
+          <p style="color:var(--ink-2);max-width:var(--col)"><span class="nrvq">NeuroRVQ</span>-EMG outperforms PhysioWave and TinyMyo on all four classification tasks by a wide margin, showing that high-fidelity tokens carry over to decoding muscle activity.</p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr class="group"><th></th><th colspan="2">Discrete Gestures</th><th colspan="2">EPN-612</th><th colspan="2">NinaPro DB5</th><th colspan="2">UCI-EMG</th><th></th></tr>
+                <tr><th scope="col">Model</th><th scope="col">Bal. acc. ↑</th><th scope="col">CLER ↓</th><th scope="col">Acc.</th><th scope="col">F1</th><th scope="col">Acc.</th><th scope="col">F1</th><th scope="col">Acc.</th><th scope="col">F1</th><th scope="col">Params</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PhysioWave</td><td>54.70</td><td>64.20</td><td>90.30</td><td>90.35</td><td>24.91</td><td>22.95</td><td>56.52</td><td>55.76</td><td>4.8M</td></tr>
+                <tr><td>TinyMyo</td><td>39.70</td><td>64.20</td><td>84.68</td><td>84.68</td><td>25.26</td><td>23.29</td><td class="second">85.99</td><td class="second">85.66</td><td>3.6M</td></tr>
+                <tr class="ours emg"><td><span class="nrvq">NeuroRVQ</span>-EMG</td><td class="best">70.80</td><td class="best">27.60</td><td class="best">94.65</td><td class="best">94.66</td><td class="best">41.36</td><td class="best">38.76</td><td class="best">89.43</td><td class="best">89.28</td><td>5.9M</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Percentages. Best in bold, second best underlined. CLER is lower-is-better.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3>Other Evaluations</h3>
+      <div class="eval-card">
+        <div class="eval-main">
+          <a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener" class="eval-logo"><img src="./static/images/eeg-arena-logo.png" alt="EEG-Arena" width="1758" height="372"></a>
+          <p>In <a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">EEG-Arena</a>, a benchmark of EEG foundation models, <span class="nrvq">NeuroRVQ</span> ranks third on the Top-5 metric.</p>
+          <div class="cta-row">
+            <a class="cta" href="https://eeg.fm/leaderboards/eeg-arena/" target="_blank" rel="noopener">View the leaderboard</a>
+            <a class="cta ghost" href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">Read the paper</a>
+          </div>
+        </div>
+        <div class="eval-rank" aria-label="Ranked third on the Top-5 metric"><b>#3</b><span>Top-5 metric</span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= MODELS ================= -->
+  <section class="chapter" id="models" style="padding:3.5rem 0">
+    <div class="col">
+      <details class="more" style="border-top:0;margin-top:0">
+        <summary style="font-size:1.35rem;font-weight:800">Released Models</summary>
+        <p>All six tokenizers and foundation models are available on Hugging Face and in Braindecode, with training and inference code on GitHub.</p>
+          <div class="scroll">
+            <table class="models">
+              <thead><tr><th scope="col">Model</th><th scope="col">Parameters</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-tokenizer</td><td>76M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-FM</td><td>5.9M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ecg">ECG</span>-tokenizer</td><td>76M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ecg">ECG</span>-FM</td><td>264K</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-tokenizer</td><td>144M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-FM</td><td>5.9M</td><td><span class="status">Released</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <div class="cta-row">
+          <a class="cta" href="https://huggingface.co/ntinosbarmpas/NeuroRVQ" target="_blank" rel="noopener"><span aria-hidden="true">🤗</span> Download the models</a>
+          <a class="cta ghost brand" href="https://braindecode.org/dev/generated/braindecode.models.NeuroRVQ.html" target="_blank" rel="noopener" aria-label="Use NeuroRVQ in Braindecode"><img src="./static/images/braindecode.svg" alt="Braindecode" width="575" height="94"></a>
+          <a class="cta ghost" href="https://github.com/KonstantinosBarmpas/NeuroRVQ" target="_blank" rel="noopener">View the code</a>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= TALKS ================= -->
+  <section class="chapter" id="talks" style="padding:3.5rem 0">
+    <div class="col">
+      <details class="more" style="border-top:0;margin-top:0">
+        <summary style="font-size:1.35rem;font-weight:800">Talks</summary>
+        <ul class="talks">
+          <li class="talk-card">
+            <div class="talk-date"><b>29</b><span>Jun 2026</span></div>
+            <div>
+              <div class="where">ARNI · Frontier Models for Neuroscience and Behavior Working Group</div>
+              <h4><span class="nrvq">NeuroRVQ</span>: Multi-Scale Biosignal Tokenization for Generative Foundation Models</h4>
+              <p class="who">Presented by <b>Konstantinos Barmpas</b> at the NSF AI Institute for Artificial and Natural Intelligence (ARNI).</p>
+              <a class="cta ghost talk-link" href="https://arni-institute.org/events-workinggroupspeakers/" target="_blank" rel="noopener">View the event</a>
+            </div>
+          </li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= TIMELINE ================= -->
+  <section class="chapter" id="related" style="padding:3.5rem 0">
+    <div class="col">
+      <details class="more" style="border-top:0;margin-top:0">
+        <summary style="font-size:1.35rem;font-weight:800">Related Research</summary>
+        <ol class="timeline">
+        <li style="--dot:#4ECFFF"><div class="yr">2024</div><div class="card">
+          <div class="where">Journal of Neural Engineering</div>
+          <h4><a href="https://iopscience.iop.org/article/10.1088/1741-2552/ad3eb5/meta" target="_blank" rel="noopener">A Causal Perspective on Brainwave Modeling for Brain–Computer Interfaces</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>, Yannis Panagakis, Georgios Zoumpourlis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">A causal reasoning framework for BCI paradigms, with guidelines for decoders that generalize beyond the lab.</p></div></li>
+        <li style="--dot:#57BCFA"><div class="yr">2024</div><div class="card">
+          <div class="where">NeurIPS 2024 Workshop on Causality and Large Models</div>
+          <h4><a href="https://openreview.net/pdf?id=IGSDECEKt8" target="_blank" rel="noopener">A Causal Perspective in Brainwave Foundation Models</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">Examined large brainwave model training through causal reasoning, identifying key challenges for performance and generalization.</p></div></li>
+        <li style="--dot:#60A9F6"><div class="yr">2024</div><div class="card">
+          <div class="where">NeurIPS 2024 GenAI for Health Workshop</div>
+          <h4><a href="https://openreview.net/pdf?id=N8CIlpniXs" target="_blank" rel="noopener">Position: Addressing Ethical Challenges and Safety Risks in GenAI-Powered BCIs</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>*, Georgios Zoumpourlis*, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">Safety and ethical risks of generative AI for BCIs, including synthetic neural activity, behaviour profiling and privacy, with mitigation strategies.</p></div></li>
+        <li style="--dot:#6995F1"><div class="yr">2025</div><div class="card">
+          <div class="where">IEEE MLSP 2025 · ICLR 2025 Workshop</div>
+          <h4><a href="https://ieeexplore.ieee.org/document/11204282" target="_blank" rel="noopener">Assessing the Capabilities of Large Brainwave Foundation Models</a></h4>
+          <p class="who">Na Lee*, Stylianos Bakas*, <b>Konstantinos Barmpas</b>, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">A benchmarking protocol with subject-independent cross-validation for evaluating large brainwave models across BCI paradigms.</p></div></li>
+        <li style="--dot:#7282ED"><div class="yr">2025</div><div class="card">
+          <div class="where">ICML 2025</div>
+          <h4><a href="https://proceedings.mlr.press/v267/lee25a.html" target="_blank" rel="noopener">Are Large Brainwave Foundation Models Capable Yet? Insights from Fine-tuning</a></h4>
+          <p class="who">Na Lee*, <b>Konstantinos Barmpas</b>*, Yannis Panagakis, Dimitrios Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">Fine-tuning experiments showing marginal gains over traditional architectures, and the first LoRA adaptation for brainwave models.</p></div></li>
+        <li style="--dot:#7B6FE8"><div class="yr">2025</div><div class="card">
+          <div class="where">NeurIPS 2025 Learning from Time Series for Health Workshop</div>
+          <h4><a href="https://openreview.net/pdf?id=MdgBATPjEu" target="_blank" rel="noopener">Subject-Aware Contrastive Learning for EEG Foundation Models</a></h4>
+          <p class="who">Antonis Karantonis*, <b>Konstantinos Barmpas</b>*, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou, Yannis Panagakis</p>
+          <p class="what">The first subject-aware contrastive EEG foundation model, using intra-subject variability across sessions as supervision.</p></div></li>
+        <li style="--dot:#8F6FE2"><div class="yr">2025</div><div class="card">
+          <div class="where">NeurIPS 2025 Foundation Models for the Brain and Body Workshop</div>
+          <h4><a href="https://openreview.net/pdf?id=rKR2sH50ZE" target="_blank" rel="noopener">Advancing Brainwave Modeling with a Codebook-Based Foundation Model</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>*, Na Lee*, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">LaBraM++, with signal-processing improvements to the tokenizer, gaining 6% over the original architecture.</p></div></li>
+        <li style="--dot:#A36FDC"><div class="yr">2025</div><div class="card">
+          <div class="where">arXiv</div>
+          <h4><a href="https://arxiv.org/abs/2510.13068v1" target="_blank" rel="noopener"><span class="nrvq">NeuroRVQ</span>: Multi-Scale EEG Tokenization for Generative Large Brainwave Models</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>, Na Lee, Alexandros Koliousis, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">The first <span class="nrvq">NeuroRVQ</span>: a codebook-based EEG tokenizer with multi-scale RVQ and phase-aware training.</p></div></li>
+        <li style="--dot:#B86FD6"><div class="yr">2026</div><div class="card">
+          <div class="where">Survey · TechRxiv</div>
+          <h4><a href="https://www.techrxiv.org/users/1000230/articles/1360654-a-comprehensive-review-of-biosignal-foundation-models" target="_blank" rel="noopener">A Comprehensive Review of Biosignal Foundation Models</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>*, Na Lee*, Alexandros Koliousis, Yannis Panagakis, Dimitrios Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <p class="what">A structured survey of EEG, ECG, EMG, EOG and PPG foundation models: data processing, architectures, pre-training and open challenges.</p></div></li>
+        <li class="this"><div class="yr">2026</div><div class="card">
+          <div class="where">NeurIPS 2026 · this paper</div>
+          <h4><a href="https://arxiv.org/abs/2510.13068" target="_blank" rel="noopener"><span class="nrvq">NeuroRVQ</span>: Multi-Scale Biosignal Tokenization for Generative Foundation Models</a></h4>
+          <p class="who"><b>Konstantinos Barmpas</b>, Na Lee, Dimitrios Chalatsis, William Raftery, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Alexandros Koliousis, Dario Farina, Stefanos Zafeiriou</p>
+          <p class="what">Extends <span class="nrvq">NeuroRVQ</span> from EEG to ECG and EMG with a modality-adaptive tokenizer family and a foundation model for each.</p></div></li>
+        <li style="--dot:#CC6FD0"><div class="yr">2026</div><div class="card">
+          <div class="where">NeurIPS 2026 Foundation Models for the Brain and Body Workshop</div>
+          <h4>Benchmarking EEG Foundation Models for Decoding Alzheimer’s Disease–Relevant Neural Dynamics</h4>
+          <p class="who"><b>Konstantinos Barmpas</b>*, Na Lee*, Yannis Panagakis, Nikolaos Laskaris, Shibeshih Mitiku Belachew, Dimitrios A. Adamos, Stefanos Zafeiriou</p>
+          <p class="what">Benchmarks EEG foundation models on decoding neural dynamics relevant to Alzheimer’s disease.</p></div></li>
+        <li style="--dot:#E06FCA"><div class="yr">2026</div><div class="card">
+          <div class="where">arXiv</div>
+          <h4><a href="https://arxiv.org/abs/2605.17562" target="_blank" rel="noopener">Beyond Accuracy: Robustness, Interpretability and Expressiveness of EEG Foundation Models</a></h4>
+          <p class="who">Urban Širca, Maryam Alimardani, Stefanos Zafeiriou, <b>Konstantinos Barmpas</b></p>
+          <p class="what">EEG foundation model robustness under noise and channel dropout, interpretability via AttnLRP, and expressiveness through block-wise probing.</p></div></li>
+      </ol>
+      <p class="table-note" style="margin-top:1.5rem">* Equal contribution.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= CITE ================= -->
+  <section class="chapter alt" id="cite" style="padding:3.5rem 0">
+    <div class="col">
+      <details class="more" open style="border-top:0;margin-top:0">
+        <summary style="font-size:1.35rem;font-weight:800">Cite this work</summary>
+        <p class="cite-line">Konstantinos Barmpas, Na Lee, Dimitrios Chalatsis, William Raftery, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Alexandros Koliousis, Dario Farina and Stefanos Zafeiriou. “<span class="nrvq">NeuroRVQ</span>: Multi-Scale Biosignal Tokenization for Generative Foundation Models.” <i>NeurIPS</i>, 2026.</p>
+        <div class="bib-wrap">
+          <button class="copy" type="button" data-copy="bibtex">Copy BibTeX</button>
+<pre class="bib" id="bibtex">@misc{neurorvq,
+  title         = {NeuroRVQ: Multi-Scale Biosignal Tokenization for Generative Foundation Models},
+  author        = {Konstantinos Barmpas and Na Lee and Dimitrios Chalatsis and William Raftery and Yannis Panagakis and Dimitrios A. Adamos and Nikolaos Laskaris and Alexandros Koliousis and Dario Farina and Stefanos Zafeiriou},
+  year          = {2026},
+  eprint        = {2510.13068},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2510.13068}
+}</pre>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wide foot">
+    <div class="logos">
+      <a href="https://www.imperial.ac.uk" target="_blank" rel="noopener"><img src="./static/images/imperial-logo.png" alt="Imperial College London" width="689" height="81" class="logo-imperial"></a>
+      <a href="https://www.cogitat.io" target="_blank" rel="noopener"><img src="./static/images/cogitat-logo.png" alt="Cogitat" width="693" height="411" class="logo-cogitat"></a>
+    </div>
+    <a class="totop" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button type="button" data-close>Close</button>
+  <img alt="">
+</dialog>
+
+<script>
+(function () {
+  // Tabs with prev/next pager
+  document.querySelectorAll('[data-tabs]').forEach(function (root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    var count = root.querySelector('[data-count]');
+    var current = 0;
+    function select(i, focus) {
+      current = (i + tabs.length) % tabs.length;
+      tabs.forEach(function (t, j) {
+        var on = j === current;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (count) count.textContent = (current + 1) + ' / ' + tabs.length;
+      if (focus) tabs[current].focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(i); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); select(current + 1, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); select(current - 1, true); }
+      });
+    });
+    root.querySelector('[data-prev]').addEventListener('click', function () { select(current - 1); });
+    root.querySelector('[data-next]').addEventListener('click', function () { select(current + 1); });
+  });
+
+  // Lightbox
+  var box = document.getElementById('lightbox');
+  var boxImg = box.querySelector('img');
+  document.querySelectorAll('[data-zoom]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var img = btn.querySelector('img');
+      boxImg.src = img.currentSrc || img.src;
+      boxImg.alt = img.alt;
+      if (box.showModal) box.showModal(); else window.open(boxImg.src, '_blank');
+    });
+  });
+  box.addEventListener('click', function (e) { if (e.target === box || e.target.hasAttribute('data-close')) box.close(); });
+
+  // Copy BibTeX
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = document.getElementById(btn.getAttribute('data-copy')).textContent;
+      function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy BibTeX'; }, 1600); }
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () {}); }
+      else {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) {} document.body.removeChild(ta);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
