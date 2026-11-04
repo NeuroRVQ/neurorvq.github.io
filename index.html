@@ -301,6 +301,8 @@ details.more > summary:hover { color: var(--accent); }
 .models td:nth-child(3), .models th:nth-child(3) { text-align: left; }
 .models .status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--ink); }
 .models .status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #2fb67c; }
+.models .status.soon { color: var(--ink-3); }
+.models .status.soon::before { background: #e0a43a; }
 .cta { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--sans); font-weight: 700; font-size: .98rem; text-decoration: none; padding: .7rem 1.15rem; border-radius: 999px; background: var(--ink); color: var(--bg); margin: 1rem .5rem 0 0; }
 .cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
 .eval-card { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2rem; align-items: center; background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 1.4rem 1.5rem; margin-top: 1rem; }
@@ -627,7 +629,7 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
         <div class="ch-num" aria-hidden="true">03</div>
         <h2>Reconstruction Quality</h2>
       </div>
-      <p>A tokenizer is only as useful as what it lets you get back. Across all three modalities, <span class="nrvq">NeuroRVQ</span> preserves waveform morphology, including the high-frequency detail that existing tokenizers lose. Each panel splits one segment into frequency bands (blue is the input, dashed orange the reconstruction).</p>
+      <p>A tokenizer is only as useful as what it lets you get back. Across all modalities, <span class="nrvq">NeuroRVQ</span> preserves waveform morphology, including the high-frequency detail that existing tokenizers lose. Blue is the input, dashed orange the reconstruction.</p>
     </div>
 
     <div class="wide">
@@ -637,8 +639,10 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
             <button role="tab" id="rt-eeg" aria-controls="rp-eeg" aria-selected="true" style="--tab:var(--eeg)">EEG</button>
             <button role="tab" id="rt-ecg" aria-controls="rp-ecg" aria-selected="false" tabindex="-1" style="--tab:var(--ecg)">ECG</button>
             <button role="tab" id="rt-emg" aria-controls="rp-emg" aria-selected="false" tabindex="-1" style="--tab:var(--emg)">EMG</button>
+            <button role="tab" id="rt-ppg" aria-controls="rp-ppg" aria-selected="false" tabindex="-1" style="--tab:var(--ppg)">PPG</button>
+            <button role="tab" id="rt-ecog" aria-controls="rp-ecog" aria-selected="false" tabindex="-1" style="--tab:var(--ecog)">ECoG</button>
           </div>
-          <div class="pager"><button type="button" data-prev aria-label="Previous modality">←</button><span data-count>1 / 3</span><button type="button" data-next aria-label="Next modality">→</button></div>
+          <div class="pager"><button type="button" data-prev aria-label="Previous modality">←</button><span data-count>1 / 5</span><button type="button" data-next aria-label="Next modality">→</button></div>
         </div>
 
         <div class="panel" role="tabpanel" id="rp-eeg" aria-labelledby="rt-eeg">
@@ -682,6 +686,33 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
             </div>
           </div>
         </div>
+
+        <div class="panel" role="tabpanel" id="rp-ppg" aria-labelledby="rt-ppg" hidden>
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_ppg.png" aria-label="Enlarge PPG reconstruction">
+              <img src="./static/images/recon_ppg.png" alt="Per-band reconstruction of a PPG segment: input in blue, NeuroRVQ reconstruction in dashed orange." width="1000" height="1200" loading="lazy">
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Blood volume pulse, band by band</h4>
+              <p>Photoplethysmography (<span class="mod ppg">PPG</span>) measures blood volume changes at the skin, giving a smooth pulse wave dominated by low frequencies. Split into frequency bands, the reconstruction follows the input in each one, from the slow pulse shape to the faster oscillations riding on it.</p>
+              <ul class="chips" style="--chip-bg:var(--ppg-tint);--chip-fg:var(--ppg)"><li>0.5–40 Hz</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="rp-ecog" aria-labelledby="rt-ecog" hidden>
+          <div class="slide">
+            <button class="plate" type="button" data-zoom="./static/images/recon_ecog.png" aria-label="Enlarge ECoG reconstruction">
+              <img src="./static/images/recon_ecog.png" alt="Ten ECoG segments: target signal in blue, NeuroRVQ reconstruction in dashed orange." width="714" height="1114" loading="lazy">
+              <span class="zoom">Enlarge</span>
+            </button>
+            <div>
+              <h4>Cortical activity, signal by signal</h4>
+              <p>Electrocorticography (<span class="mod ecog">ECoG</span>) records directly from the surface of the brain, so it carries more high-frequency content than scalp <span class="mod eeg">EEG</span>. Across ten example segments, the reconstruction tracks the shape of the target signal, including its sharp peaks and troughs.</p>
+              <ul class="chips" style="--chip-bg:var(--ecog-tint);--chip-fg:var(--ecog)"><li>0.5–200 Hz</li></ul>
+            </div>
+          </div>
       </div>
     </div>
 
@@ -744,50 +775,6 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
             <div>
               <h4>Versus LaBraM</h4>
               <p>On the High Gamma dataset, unseen during training, <span class="nrvq">NeuroRVQ</span> reconstructs with roughly 8× lower error than LaBraM in LaBraM’s own setup, and roughly 15× lower in its own.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="col">
-      <h3>Extension to other modalities</h3>
-      <p>The same tokenizer design carries over to biosignals beyond <span class="mod eeg">EEG</span>, <span class="mod ecg">ECG</span> and <span class="mod emg">EMG</span>. Blue is the input, dashed orange the reconstruction.</p>
-    </div>
-    <div class="wide">
-      <div class="tabs" data-tabs>
-        <div class="tabbar">
-          <div class="tablist" role="tablist" aria-label="Additional modality">
-            <button role="tab" id="xt-ppg" aria-controls="xp-ppg" aria-selected="true" style="--tab:var(--ppg)">PPG</button>
-            <button role="tab" id="xt-ecog" aria-controls="xp-ecog" aria-selected="false" tabindex="-1" style="--tab:var(--ecog)">ECoG</button>
-          </div>
-          <div class="pager"><button type="button" data-prev aria-label="Previous modality">←</button><span data-count>1 / 2</span><button type="button" data-next aria-label="Next modality">→</button></div>
-        </div>
-
-        <div class="panel" role="tabpanel" id="xp-ppg" aria-labelledby="xt-ppg">
-          <div class="slide">
-            <button class="plate" type="button" data-zoom="./static/images/recon_ppg.png" aria-label="Enlarge PPG reconstruction">
-              <img src="./static/images/recon_ppg.png" alt="Per-band reconstruction of a PPG segment: input in blue, NeuroRVQ reconstruction in dashed orange." width="1000" height="1200" loading="lazy">
-              <span class="zoom">Enlarge</span>
-            </button>
-            <div>
-              <h4>Blood volume pulse, band by band</h4>
-              <p>Photoplethysmography (<span class="mod ppg">PPG</span>) measures blood volume changes at the skin, giving a smooth pulse wave dominated by low frequencies. Split into frequency bands, the reconstruction follows the input in each one, from the slow pulse shape to the faster oscillations riding on it.</p>
-              <ul class="chips" style="--chip-bg:var(--ppg-tint);--chip-fg:var(--ppg)"><li>0.5–40 Hz</li></ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" role="tabpanel" id="xp-ecog" aria-labelledby="xt-ecog" hidden>
-          <div class="slide">
-            <button class="plate" type="button" data-zoom="./static/images/recon_ecog.png" aria-label="Enlarge ECoG reconstruction">
-              <img src="./static/images/recon_ecog.png" alt="Ten ECoG segments: target signal in blue, NeuroRVQ reconstruction in dashed orange." width="714" height="1114" loading="lazy">
-              <span class="zoom">Enlarge</span>
-            </button>
-            <div>
-              <h4>Cortical activity, signal by signal</h4>
-              <p>Electrocorticography (<span class="mod ecog">ECoG</span>) records directly from the surface of the brain, so it carries more high-frequency content than scalp <span class="mod eeg">EEG</span>. Across ten example segments, the reconstruction tracks the shape of the target signal, including its sharp peaks and troughs.</p>
-              <ul class="chips" style="--chip-bg:var(--ecog-tint);--chip-fg:var(--ecog)"><li>0.5–200 Hz</li></ul>
             </div>
           </div>
         </div>
@@ -907,6 +894,7 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-tokenizer</td><td>144M</td><td><span class="status">Released</span></td></tr>
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ecg">ECG</span>-tokenizer</td><td>76M</td><td><span class="status">Released</span></td></tr>
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ppg">PPG</span>-tokenizer</td><td>-</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ecog">ECoG</span>-tokenizer</td><td>-</td><td><span class="status soon">Coming soon</span></td></tr>
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-FM</td><td>5.9M</td><td><span class="status">Released</span></td></tr>
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-FM</td><td>5.9M</td><td><span class="status">Released</span></td></tr>
               </tbody>
