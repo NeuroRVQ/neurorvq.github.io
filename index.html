@@ -916,18 +916,18 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
       <div class="eval-card">
         <div class="eval-main">
           <div class="eval-head"><img class="eval-logo-slot" src="./static/images/neuroatlas-logo.png" alt="NeuroAtlas" onerror="this.remove()"><span class="eval-tag">Benchmark</span></div>
-          <p><a href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">NeuroAtlas</a> (42 datasets, about 260k hours) compares frozen EEG foundation models across epilepsy, sleep, brain age and BCI. For brain-age prediction, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span> is the only EEG foundation model that ranks in the top three significantly more often than chance on brain-age MAE. On the second brain-age metric, Pearson r, it ties with EEGPT for the most top-three finishes.</p>
+          <p><a href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">NeuroAtlas</a> (42 datasets, about 260k hours) compares frozen EEG foundation models across epilepsy, sleep, brain age and BCI. In its brain-age analysis among EEG foundation models, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span> ranks in the top three significantly more often than chance on MAE improvement, and shares the highest top-three rate on Pearson r with EEGPT.</p>
           <div class="cta-row">
             <a class="cta" href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">Read the paper</a>
           </div>
         </div>
-        <div class="eval-rank" aria-label="Top three in brain-age prediction among EEG foundation models"><b class="small">Top 3</b><span>Brain age</span></div>
+        <div class="eval-rank" aria-label="Top three in brain-age prediction among EEG foundation models"><b class="small">Top 3</b><span>Brain age, among EEG foundation models</span></div>
       </div>
       <div class="eval-card">
         <div class="eval-main">
           <img class="eval-logo-slot" src="./static/images/semg-benchmark-logo.png" alt="sEMG foundation model benchmark" onerror="this.remove()">
           <div class="eval-name"><a href="https://arxiv.org/abs/2611.08199" target="_blank" rel="noopener">Do sEMG Foundation Models Improve Cross-Subject Generalisation?</a> <span>Benchmark</span></div>
-          <p>This study compares three <span class="mod emg">EMG</span> foundation models on three gesture datasets. <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span> <span class="ver">(v1.5)</span> has the best linear-probing accuracy on every dataset, in both within-session and cross-subject splits. The authors single out its linear probing as the clearest evidence of genuine representation quality among the models evaluated.</p>
+          <p>This study compares three <span class="mod emg">EMG</span> foundation models on three gesture datasets. <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span> <span class="ver">(v1.5)</span> has the best linear-probing accuracy on every dataset, in both within-session and cross-subject splits.</p>
           <div class="cta-row">
             <a class="cta" href="https://arxiv.org/abs/2611.08199" target="_blank" rel="noopener">Read the paper</a>
             <a class="cta ghost" href="https://github.com/willraf/emg-fm-bench" target="_blank" rel="noopener">View the code</a>
