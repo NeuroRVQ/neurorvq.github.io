@@ -152,6 +152,20 @@ figure { margin: 2.5rem 0; }
 .plate:hover .zoom, .plate:focus-visible .zoom { opacity: 1; }
 figcaption { font-family: var(--sans); font-size: .9rem; line-height: 1.55; color: var(--ink-3); margin: .9rem auto 0; max-width: var(--col); text-align: center; }
 figcaption b { color: var(--ink-2); font-weight: 600; }
+.news {
+  margin: 0 auto 2.5rem; padding: 1.15rem 1.4rem 1.2rem; border-radius: 16px; border: 2px solid transparent;
+  background: linear-gradient(var(--bg), var(--bg)) padding-box, var(--spectrum) border-box;
+  box-shadow: 0 10px 30px -18px rgba(123, 111, 232, .6); text-align: left;
+}
+.news-title { display: flex; align-items: center; gap: .55rem; font-size: 1rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .7rem; color: var(--ink); }
+.news-title::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--spectrum); }
+.news ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
+.news li { display: grid; grid-template-columns: 5.6rem 1fr; gap: .9rem; align-items: baseline; padding-top: .55rem; border-top: 1px solid var(--rule); }
+.news li:first-child { border-top: 0; padding-top: 0; }
+.news time { font-family: var(--sans); font-size: .8rem; font-weight: 700; color: var(--accent); background: var(--mark); border-radius: 999px; padding: .15rem .6rem; text-align: center; white-space: nowrap; }
+.news p { margin: 0; font-size: .98rem; line-height: 1.55; color: var(--ink-2); }
+.news strong { color: var(--ink); }
+@media (max-width: 520px) { .news li { grid-template-columns: 1fr; gap: .3rem; } .news time { justify-self: start; } }
 .hero-fig { margin: 0 auto 3rem; text-align: center; }
 .hero-fig .plate { cursor: zoom-in; }
 .hero-fig img { -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); mask-image: radial-gradient(closest-side, #000 78%, transparent 100%); }
@@ -301,15 +315,28 @@ details.more > summary:hover { color: var(--accent); }
 .models td:nth-child(3), .models th:nth-child(3) { text-align: left; }
 .models .status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--ink); }
 .models .status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #2fb67c; }
+.models .ver { color: var(--ink-3); font-size: .9em; margin-left: .2em; }
 .models .status.soon { color: var(--ink-3); }
 .models .status.soon::before { background: #e0a43a; }
 .cta { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--sans); font-weight: 700; font-size: .98rem; text-decoration: none; padding: .7rem 1.15rem; border-radius: 999px; background: var(--ink); color: var(--bg); margin: 1rem .5rem 0 0; }
 .cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
 .eval-card { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2rem; align-items: center; background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 1.4rem 1.5rem; margin-top: 1rem; }
+.eval-name { font-family: var(--sans); font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.eval-name a { color: var(--ink); text-decoration: none; }
+.eval-name a:hover { color: var(--accent); }
+.eval-name span { display: inline-block; margin-left: .35rem; font-size: .78rem; font-weight: 600; letter-spacing: .02em; color: var(--ink-3); vertical-align: middle; }
+.eval-logo-slot { display: block; height: 34px; width: auto; max-width: 100%; margin-bottom: .75rem; }
+.eval-card .ver { color: var(--ink-3); font-size: .92em; }
+.eval-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.eval-head .eval-logo-slot { margin-bottom: 0; }
+.eval-head + p { margin-top: .75rem; }
+.eval-rank span { max-width: 8.5rem; margin-left: auto; margin-right: auto; line-height: 1.3; }
+.eval-tag { font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .02em; color: var(--ink-3); }
 .eval-logo img { height: 34px; width: auto; display: block; }
 .eval-main p { margin: 1rem 0 0; color: var(--ink-2); }
 .eval-rank { text-align: center; font-family: var(--sans); line-height: 1; padding-left: 2rem; border-left: 1px solid var(--rule); }
 .eval-rank b { display: block; font-size: 3.6rem; font-weight: 800; letter-spacing: -0.04em; background: var(--spectrum); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.eval-rank b.small { font-size: 2.6rem; white-space: nowrap; }
 .eval-rank span { display: block; margin-top: .45rem; font-size: .85rem; font-weight: 600; color: var(--ink-3); }
 @media (max-width: 600px) { .eval-card { grid-template-columns: 1fr; } .eval-rank { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 1.2rem; } }
 .ood th, .ood td { text-align: left; }
@@ -471,6 +498,16 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
         <span><sup>6</sup> Northeastern University London</span>
       </div>
       <div class="venue"><img src="./static/images/neurips-logo.svg" alt="" width="36" height="36">NeurIPS 2026</div>
+    </div>
+
+    <div class="col">
+      <aside class="news" aria-labelledby="news-title">
+        <h2 id="news-title" class="news-title">News</h2>
+        <ul>
+          <li><time datetime="2026-12">Dec 2026</time><p>We released the <span class="nrvq">NeuroRVQ</span> tokenizers, together with <strong>version 1.5 (2026)</strong> of our foundation models, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-FM and <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-FM on <a href="https://huggingface.co/ntinosbarmpas/NeuroRVQ" target="_blank" rel="noopener">Hugging Face</a>.</p></li>
+          <li><time datetime="2026-12">Dec 2026</time><p><span class="nrvq">NeuroRVQ</span> will be presented at <strong>NeurIPS 2026</strong>.</p></li>
+        </ul>
+      </aside>
     </div>
 
     <div class="wide">
@@ -867,14 +904,47 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
       <h3>Other Evaluations</h3>
       <div class="eval-card">
         <div class="eval-main">
-          <a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener" class="eval-logo"><img src="./static/images/eeg-arena-logo.png" alt="EEG-Arena" width="1758" height="372"></a>
-          <p>In <a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">EEG-Arena</a>, a benchmark of EEG foundation models, <span class="nrvq">NeuroRVQ</span> ranks third on the Top-5 metric.</p>
+          <div class="eval-head"><a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener" class="eval-logo"><img src="./static/images/eeg-arena-logo.png" alt="EEG-Arena" width="1758" height="372"></a><span class="eval-tag">Benchmark</span></div>
+          <p><a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">EEG-Arena</a> is an open-source benchmark that evaluates 30 EEG foundation models and 25 supervised baselines on 57 downstream tasks from 23 public datasets, across more than 20,000 evaluations. Among them, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span> ranks third on the Top-5 metric.</p>
           <div class="cta-row">
             <a class="cta" href="https://eeg.fm/leaderboards/eeg-arena/" target="_blank" rel="noopener">View the leaderboard</a>
             <a class="cta ghost" href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">Read the paper</a>
           </div>
         </div>
         <div class="eval-rank" aria-label="Ranked third on the Top-5 metric"><b>#3</b><span>Top-5 metric</span></div>
+      </div>
+      <div class="eval-card">
+        <div class="eval-main">
+          <div class="eval-head"><img class="eval-logo-slot" src="./static/images/neuroatlas-logo.png" alt="NeuroAtlas" onerror="this.remove()"><span class="eval-tag">Benchmark</span></div>
+          <p><a href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">NeuroAtlas</a> (42 datasets, about 260k hours) compares frozen EEG foundation models across epilepsy, sleep, brain age and BCI. For brain-age prediction, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span> is the only EEG foundation model that ranks in the top three significantly more often than chance on brain-age MAE. On the second brain-age metric, Pearson r, it ties with EEGPT for the most top-three finishes.</p>
+          <div class="cta-row">
+            <a class="cta" href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">Read the paper</a>
+          </div>
+        </div>
+        <div class="eval-rank" aria-label="Top three in brain-age prediction among EEG foundation models"><b class="small">Top 3</b><span>Brain age</span></div>
+      </div>
+      <div class="eval-card">
+        <div class="eval-main">
+          <img class="eval-logo-slot" src="./static/images/semg-benchmark-logo.png" alt="sEMG foundation model benchmark" onerror="this.remove()">
+          <div class="eval-name"><a href="https://arxiv.org/abs/2611.08199" target="_blank" rel="noopener">Do sEMG Foundation Models Improve Cross-Subject Generalisation?</a> <span>Benchmark</span></div>
+          <p>This study compares three <span class="mod emg">EMG</span> foundation models on three gesture datasets. <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span> <span class="ver">(v1.5)</span> has the best linear-probing accuracy on every dataset, in both within-session and cross-subject splits. The authors single out its linear probing as the clearest evidence of genuine representation quality among the models evaluated.</p>
+          <div class="cta-row">
+            <a class="cta" href="https://arxiv.org/abs/2611.08199" target="_blank" rel="noopener">Read the paper</a>
+            <a class="cta ghost" href="https://github.com/willraf/emg-fm-bench" target="_blank" rel="noopener">View the code</a>
+          </div>
+        </div>
+        <div class="eval-rank" aria-label="Ranked first in linear probing"><b>#1</b><span>Linear probing on every task</span></div>
+      </div>
+      <div class="eval-card">
+        <div class="eval-main">
+          <img class="eval-logo-slot" src="./static/images/lingsante-pulse-logo.png" alt="LingSante-Pulse" onerror="this.remove()">
+          <div class="eval-name"><a href="https://arxiv.org/abs/2611.27206" target="_blank" rel="noopener">LingSante-Pulse</a> <span>Technical Report</span></div>
+          <p>This report compares frozen foundation-model encoders across PPG, ECG, EEG and EMG. On <span class="mod emg">EMG</span>, <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span> <span class="ver">(v1.5)</span> ranks second by mean rank across three tasks.</p>
+          <div class="cta-row">
+            <a class="cta" href="https://arxiv.org/abs/2611.27206" target="_blank" rel="noopener">Read the report</a>
+          </div>
+        </div>
+        <div class="eval-rank" aria-label="Ranked second on EMG mean rank"><b>#2</b><span>EMG mean rank across all tasks</span></div>
       </div>
     </div>
 
@@ -895,8 +965,9 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ecg">ECG</span>-tokenizer</td><td>76M</td><td><span class="status">Released</span></td></tr>
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ppg">PPG</span>-tokenizer</td><td>-</td><td><span class="status">Released</span></td></tr>
                 <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod ecog">ECoG</span>-tokenizer</td><td>-</td><td><span class="status soon">Coming soon</span></td></tr>
-                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-FM</td><td>5.9M</td><td><span class="status">Released</span></td></tr>
-                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-FM</td><td>5.9M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-FM <span class="ver">(v1.0 – 2025)</span></td><td>5.9M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span>-FM <span class="ver">(v1.5 – 2026)</span></td><td>5.9M</td><td><span class="status">Released</span></td></tr>
+                <tr><td><span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span>-FM <span class="ver">(v1.5 – 2026)</span></td><td>5.9M</td><td><span class="status">Released</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -971,14 +1042,14 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
           <p class="who"><b>Konstantinos Barmpas</b>*, Na Lee*, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
           <p class="what">LaBraM++, with signal-processing improvements to the tokenizer, gaining 6% over the original architecture.</p></div></li>
         <li style="--dot:#A36FDC"><div class="yr">2025</div><div class="card">
-          <div class="where">arXiv</div>
+          <div class="where">arXiv · First preprint of this work</div>
           <h4><a href="https://arxiv.org/abs/2510.13068v1" target="_blank" rel="noopener"><span class="nrvq">NeuroRVQ</span>: Multi-Scale EEG Tokenization for Generative Large Brainwave Models</a></h4>
           <p class="who"><b>Konstantinos Barmpas</b>, Na Lee, Alexandros Koliousis, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
           <p class="what">The first <span class="nrvq">NeuroRVQ</span>: a codebook-based EEG tokenizer with multi-scale RVQ and phase-aware training.</p></div></li>
         <li style="--dot:#B86FD6"><div class="yr">2026</div><div class="card">
-          <div class="where">Survey · TechRxiv</div>
-          <h4><a href="https://www.techrxiv.org/users/1000230/articles/1360654-a-comprehensive-review-of-biosignal-foundation-models" target="_blank" rel="noopener">A Comprehensive Review of Biosignal Foundation Models</a></h4>
-          <p class="who"><b>Konstantinos Barmpas</b>*, Na Lee*, Alexandros Koliousis, Yannis Panagakis, Dimitrios Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
+          <div class="where">Journal of Neural Engineering</div>
+          <h4><a href="https://iopscience.iop.org/article/10.1088/1741-2552/aebd1d/meta" target="_blank" rel="noopener">A Comprehensive Review of Biosignal Foundation Models</a></h4>
+          <p class="who">Na Lee*, <b>Konstantinos Barmpas</b>*, Alexandros Koliousis, Yannis Panagakis, Dimitrios Adamos, Nikolaos Laskaris, Stefanos Zafeiriou</p>
           <p class="what">A structured survey of EEG, ECG, EMG, EOG and PPG foundation models: data processing, architectures, pre-training and open challenges.</p></div></li>
         <li class="this"><div class="yr">2026</div><div class="card">
           <div class="where">NeurIPS 2026 · this paper</div>
@@ -987,7 +1058,7 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
           <p class="what">Extends <span class="nrvq">NeuroRVQ</span> from EEG to ECG and EMG with a modality-adaptive tokenizer family and a foundation model for each.</p></div></li>
         <li style="--dot:#CC6FD0"><div class="yr">2026</div><div class="card">
           <div class="where">NeurIPS 2026 Foundation Models for the Brain and Body Workshop</div>
-          <h4>Benchmarking EEG Foundation Models for Decoding Alzheimer’s Disease–Relevant Neural Dynamics</h4>
+          <h4><a href="https://openreview.net/forum?id=ztBKvnso7F" target="_blank" rel="noopener">Benchmarking EEG Foundation Models for Decoding Alzheimer’s Disease–Relevant Neural Dynamics</a></h4>
           <p class="who"><b>Konstantinos Barmpas</b>*, Na Lee*, Yannis Panagakis, Nikolaos Laskaris, Shibeshih Mitiku Belachew, Dimitrios A. Adamos, Stefanos Zafeiriou</p>
           <p class="what">Benchmarks EEG foundation models on decoding neural dynamics relevant to Alzheimer’s disease.</p></div></li>
         <li style="--dot:#E06FCA"><div class="yr">2026</div><div class="card">
@@ -1009,14 +1080,11 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
         <p class="cite-line">Konstantinos Barmpas, Na Lee, Dimitrios Chalatsis, William Raftery, Yannis Panagakis, Dimitrios A. Adamos, Nikolaos Laskaris, Alexandros Koliousis, Dario Farina and Stefanos Zafeiriou. “<span class="nrvq">NeuroRVQ</span>: Multi-Scale Biosignal Tokenization for Generative Foundation Models.” <i>NeurIPS</i>, 2026.</p>
         <div class="bib-wrap">
           <button class="copy" type="button" data-copy="bibtex">Copy BibTeX</button>
-<pre class="bib" id="bibtex">@misc{neurorvq,
-  title         = {NeuroRVQ: Multi-Scale Biosignal Tokenization for Generative Foundation Models},
-  author        = {Konstantinos Barmpas and Na Lee and Dimitrios Chalatsis and William Raftery and Yannis Panagakis and Dimitrios A. Adamos and Nikolaos Laskaris and Alexandros Koliousis and Dario Farina and Stefanos Zafeiriou},
-  year          = {2026},
-  eprint        = {2510.13068},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.LG},
-  url           = {https://arxiv.org/abs/2510.13068}
+<pre class="bib" id="bibtex">@inproceedings{barmpas2026neurorvq,
+  title     = {Neuro{RVQ}: Multi-Scale Biosignal Tokenization for Generative Foundation Models},
+  author    = {Konstantinos Barmpas and Na Lee and Dimitrios Halatsis and William Raftery and Yannis Panagakis and Dimitrios Adamos and Nikolaos Laskaris and Alexandros Koliousis and Dario Farina and Stefanos Zafeiriou},
+  booktitle = {The Fortieth Annual Conference on Neural Information Processing Systems},
+  year      = {2026}
 }</pre>
         </div>
       </details>
