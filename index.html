@@ -361,6 +361,49 @@ details.more > summary:hover { color: var(--accent); }
 .talk-card .who b { color: var(--ink-2); }
 .talk-link { margin: 0; padding: .45rem .95rem; font-size: .88rem; }
 @media (max-width: 520px) { .talk-card { grid-template-columns: 1fr; } .talk-date { display: flex; gap: .5rem; align-items: baseline; justify-content: center; padding: .5rem; } .talk-date span { margin-top: 0; } }
+.nb { --meta: #0866FF; --meta-2: #0082FB; --meta-3: #00C6FF; --meta-tint: #eaf2ff; margin-top: 1.25rem; border-radius: 18px; padding: 1.5rem; border: 1.5px solid transparent;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(0,130,251,.10), transparent 55%), linear-gradient(180deg, #f5f9ff, #ffffff 60%) padding-box, linear-gradient(135deg, #00C6FF, #0866FF 50%, #0064E0) border-box;
+  box-shadow: 0 18px 40px -26px rgba(8,102,255,.55); }
+.nb-stats { border-bottom-color: #d6e5ff !important; display: grid; justify-content: center; text-align: center; grid-template-columns: repeat(2, minmax(0, 14rem)); gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
+.nb-stats .s2 b { background: linear-gradient(135deg, #4ECFFF, #139FD8); -webkit-background-clip: text; background-clip: text; }
+.nb-stats .s1 b { background: linear-gradient(135deg, #E06FCA, #C02FB4); -webkit-background-clip: text; background-clip: text; }
+.nb-stats div { font-family: var(--sans); line-height: 1.15; }
+.nb-stats b { display: inline-block; font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(135deg, #00C6FF, #0866FF 55%, #0050C8); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.nb-stats span { display: block; margin-top: .35rem; font-size: .88rem; font-weight: 600; color: var(--ink-3); }
+.nb-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.75rem; align-items: center; margin-top: 1.25rem; }
+.nb-cap { font-family: var(--sans); font-size: .88rem; color: var(--ink-3); }
+.nb thead th.nb-ov { color: #139FD8; }
+.nb thead th.nb-cl { color: #D23CC2; }
+.nb-link { color: #0866FF; text-decoration: none; }
+.nb-link:hover { text-decoration: underline; }
+.nb-cap strong { color: #0050C8; }
+.nb .scroll { border-color: #d6e5ff; }
+.nb thead th { background: #eef5ff; }
+.nb td, .nb th { border-bottom-color: #e3edff; }
+.nb tr.ours.eeg td { background: #e6f0ff; }
+.nb tr.ours.eeg td:first-child { box-shadow: inset 3px 0 #0866FF; }
+.nb .scroll { margin-top: .6rem; }
+.nb td:nth-child(2), .nb th:nth-child(2) { text-align: left; }
+.nb td:first-child { color: var(--ink-3); width: 2rem; }
+.nb-size { margin: 0; }
+.nb-h { display: block; }
+.nb-t { display: flex; align-items: center; gap: .6rem; }
+.meta-mark { display: flex; align-items: center; margin-bottom: .55rem; }
+.meta-mark img { height: 2.3rem; width: auto; display: block; }
+.meta-word { font-size: 1.7em; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #0064E0, #0082FB); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.nb-intro { padding-bottom: 1.1rem; margin-bottom: 1.25rem; border-bottom: 1px solid #d6e5ff; }
+.nb-intro h3 { margin: 0 0 .6rem; }
+.nb-intro p { margin: 0; color: var(--ink-2); }
+.nb-intro p.nb-rank { margin-top: .5rem; }
+.wide > .nb { margin-top: 3.2rem; }
+.nb-t::before { content: ""; width: 1.6rem; height: .5rem; border-radius: 999px; background: linear-gradient(90deg, #00C6FF, #0866FF); }
+.nb-size svg { width: 100%; height: auto; display: block; }
+.nb-size text.nb-meta { fill: #0050C8; }
+.nb-size .nb-l1 { font-family: var(--sans); font-size: 15px; font-weight: 700; fill: #1f1c33; }
+.nb-size .nb-l2 { font-family: var(--sans); font-size: 13px; fill: #75728c; }
+.nb-size .nb-ours { fill: #7B6FE8; }
+.nb-size figcaption { margin-top: .3rem; font-size: .8rem; }
+@media (max-width: 760px) { .nb { padding: 1.1rem; } .nb-body { grid-template-columns: minmax(0, 1fr); } .nb-size { max-width: 360px; margin: 0 auto; } .nb th, .nb td { padding: .55rem .4rem; } .nb td:nth-child(2) { white-space: normal; } .nb-stats { grid-template-columns: 1fr 1fr; } .nb-stats span { font-size: .78rem; } }
 .cta-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
 .cta-row .cta { margin: 0; }
 .cta.brand { padding: .45rem 1.1rem; background: #fff; }
@@ -907,52 +950,52 @@ dialog.lightbox button { position: fixed; top: calc(1rem + env(safe-area-inset-t
       </div>
     </div>
 
-    <div class="col">
-      <h3>Other Evaluations</h3>
-      <div class="eval-card">
-        <div class="eval-main">
-          <div class="eval-head"><a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener" class="eval-logo"><img src="./static/images/eeg-arena-logo.png" alt="EEG-Arena" width="1758" height="372"></a><span class="eval-tag">Benchmark</span></div>
-          <p><a href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">EEG-Arena</a> is an open-source benchmark that evaluates 30 EEG foundation models and 25 supervised baselines on 57 downstream tasks from 23 public datasets, across more than 20,000 evaluations. Among them, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span> ranks third on the Top-5 metric.</p>
-          <div class="cta-row">
-            <a class="cta" href="https://eeg.fm/leaderboards/eeg-arena/" target="_blank" rel="noopener">View the leaderboard</a>
-            <a class="cta ghost" href="https://arxiv.org/abs/2609.32743" target="_blank" rel="noopener">Read the paper</a>
-          </div>
+    <div class="wide" style="max-width:62rem">
+      <div class="nb">
+        <div class="nb-intro">
+          <h3 class="nb-h"><span class="meta-mark"><img src="./static/images/meta-logo.png" alt="Meta" onload="this.nextElementSibling.remove()" onerror="this.remove()"><span class="meta-word">Meta</span></span><span class="nb-t">NeuralBench</span></h3>
+          <p><a style="color:#0866FF" href="https://facebookresearch.github.io/neuroai/stable/neuralbench/" target="_blank" rel="noopener">NeuralBench</a> is Meta’s open benchmark for brain foundation models. It evaluates models under a single protocol across five recording types (EEG, MEG, iEEG, fMRI and fNIRS), with 36 EEG tasks covering areas such as sleep staging, motor imagery and clinical event detection.</p>
         </div>
-        <div class="eval-rank" aria-label="Ranked third on the Top-5 metric"><b>#3</b><span>Top-5 metric</span></div>
-      </div>
-      <div class="eval-card">
-        <div class="eval-main">
-          <div class="eval-head"><img class="eval-logo-slot" src="./static/images/neuroatlas-logo.png" alt="NeuroAtlas" onerror="this.remove()"><span class="eval-tag">Benchmark</span></div>
-          <p><a href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">NeuroAtlas</a> (42 datasets, about 260k hours) compares frozen EEG foundation models across epilepsy, sleep, brain age and BCI. In its brain-age analysis among EEG foundation models, <span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span> ranks in the top three significantly more often than chance on MAE improvement, and shares the highest top-three rate on Pearson r with EEGPT.</p>
-          <div class="cta-row">
-            <a class="cta" href="https://arxiv.org/abs/2605.14698" target="_blank" rel="noopener">Read the paper</a>
-          </div>
+        <div class="nb-stats">
+          <div class="s2"><b>#2</b><span>Overall EEG score</span></div>
+          <div class="s1"><b>#1</b><span>Clinical EEG</span></div>
         </div>
-        <div class="eval-rank" aria-label="Top three in brain-age prediction among EEG foundation models"><b class="small">Top 3</b><span>Brain age, among EEG foundation models</span></div>
-      </div>
-      <div class="eval-card">
-        <div class="eval-main">
-          <img class="eval-logo-slot" src="./static/images/semg-benchmark-logo.png" alt="sEMG foundation model benchmark" onerror="this.remove()">
-          <div class="eval-name"><a href="https://arxiv.org/abs/2611.08199" target="_blank" rel="noopener">Do sEMG Foundation Models Improve Cross-Subject Generalisation?</a> <span>Benchmark</span></div>
-          <p>This study compares three <span class="mod emg">EMG</span> foundation models on three gesture datasets. <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span> <span class="ver">(v1.5)</span> has the best linear-probing accuracy on every dataset, in both within-session and cross-subject splits.</p>
-          <div class="cta-row">
-            <a class="cta" href="https://arxiv.org/abs/2611.08199" target="_blank" rel="noopener">Read the paper</a>
-            <a class="cta ghost" href="https://github.com/willraf/emg-fm-bench" target="_blank" rel="noopener">View the code</a>
+        <div class="nb-body">
+          <div class="nb-table">
+            <div class="nb-cap"><strong>NeuralBench-EEG leaderboard</strong> · top 3 · December 2026</div>
+            <div class="scroll">
+              <table>
+                <thead><tr><th scope="col">#</th><th scope="col">Model</th><th scope="col" class="nb-ov">Overall</th><th scope="col" class="nb-cl">Clinical EEG</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td><a class="nb-link" href="https://aidemos.atmeta.com/universal-brain/blog/" target="_blank" rel="noopener">Universal Brain Model</a> (Meta)</td><td class="best">46.9</td><td class="second">48.7</td></tr>
+                  <tr class="ours eeg"><td>2</td><td><span class="nrvq">NeuroRVQ</span>-<span class="mod eeg">EEG</span></td><td class="second">44.2</td><td class="best">51.6</td></tr>
+                  <tr><td>3</td><td>REVE</td><td>42.0</td><td>42.3</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
+          <figure class="nb-size" aria-label="Model size comparison: NeuroRVQ-EEG has 5.9M parameters, REVE 69M and Meta’s Universal Brain Model 308.8M">
+            <svg viewBox="-10 0 410 260" role="img" aria-hidden="true">
+              <defs>
+                <linearGradient id="nbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ECFFF"/><stop offset=".5" stop-color="#7B6FE8"/><stop offset="1" stop-color="#E06FCA"/></linearGradient>
+                <linearGradient id="nbt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4ECFFF"/><stop offset=".45" stop-color="#7B6FE8"/><stop offset=".75" stop-color="#C56FE8"/><stop offset="1" stop-color="#E06FCA"/></linearGradient>
+                <radialGradient id="nbmeta" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eef5ff"/><stop offset=".7" stop-color="#cfe2ff"/><stop offset="1" stop-color="#a9cbff"/></radialGradient>
+              </defs>
+              <circle cx="292" cy="132" r="100" fill="url(#nbmeta)" stroke="#8fb8ff" stroke-width="1.5"/>
+              <circle cx="132" cy="184.7" r="47.3" fill="#f2f1f7" stroke="#cfcbe0" stroke-width="1.5"/>
+              <circle cx="40" cy="218.2" r="13.8" fill="url(#nbg)"/>
+              <text x="292" y="126" text-anchor="middle" class="nb-l1 nb-meta">Universal Brain Model</text>
+              <text x="292" y="148" text-anchor="middle" class="nb-l2">308.8M parameters</text>
+              <text x="132" y="180.7" text-anchor="middle" class="nb-l1">REVE</text>
+              <text x="132" y="198.7" text-anchor="middle" class="nb-l2">69M</text>
+              <text x="40" y="182.4" text-anchor="middle" class="nb-l1" fill="url(#nbt)" style="fill:url(#nbt)">NeuroRVQ</text>
+              <text x="40" y="198.4" text-anchor="middle" class="nb-l2">5.9M</text>
+            </svg>
+            <figcaption>Circle area is proportional to parameter count.</figcaption>
+          </figure>
         </div>
-        <div class="eval-rank" aria-label="Ranked first in linear probing"><b>#1</b><span>Linear probing on every task</span></div>
       </div>
-      <div class="eval-card">
-        <div class="eval-main">
-          <img class="eval-logo-slot" src="./static/images/lingsante-pulse-logo.png" alt="LingSante-Pulse" onerror="this.remove()">
-          <div class="eval-name"><a href="https://arxiv.org/abs/2611.27206" target="_blank" rel="noopener">LingSante-Pulse</a> <span>Technical Report</span></div>
-          <p>This report compares frozen foundation-model encoders across PPG, ECG, EEG and EMG. On <span class="mod emg">EMG</span>, <span class="nrvq">NeuroRVQ</span>-<span class="mod emg">EMG</span> <span class="ver">(v1.5)</span> ranks second by mean rank across three tasks.</p>
-          <div class="cta-row">
-            <a class="cta" href="https://arxiv.org/abs/2611.27206" target="_blank" rel="noopener">Read the report</a>
-          </div>
-        </div>
-        <div class="eval-rank" aria-label="Ranked second on EMG mean rank"><b>#2</b><span>EMG mean rank across all tasks</span></div>
-      </div>
+      <p class="table-note">Leaderboard snapshot from December 2026. Best in bold, second best underlined.</p>
     </div>
 
   </section>
